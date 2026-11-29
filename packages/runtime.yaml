@@ -1,6 +1,14 @@
 # JARVIS 2.0 — ZADANIA OKRESOWE I ODSWIEŻANIE WSKAZAŃ
 # Moduł wydzielony mechanicznie z room-switcher-cyd (3).yaml.
 # Na tym etapie zachowujemy istniejącą logikę i identyfikatory.
+#
+# ZMIANY (oszczędzanie RAM / mniej zbędnych publikacji stanu):
+# - dioda statusu (status_led) jest zmieniana tylko wtedy, gdy kolor/stan
+#   faktycznie się zmienia; wcześniej interval 250 ms wołał light.turn_off
+#   4x na sekundę (log + publikacja stanu do HA przez API),
+# - elementy strony bramy (gate_beacon, lbl_brama_warning, gate_leaf) są
+#   odświeżane tylko gdy strona bramy jest aktywna (brama_page_active),
+# - kopie std::string stanu bramy zastąpione referencją.
 
 interval:
   # Lokalna animacja: pozycja z HA jest celem, a ESP32 gladko przesuwa skrzydlo.
@@ -8,102 +16,146 @@ interval:
   # miga podczas zamykania (tryb AUTO jak w karcie HA).
   - interval: 250ms
     then:
-      # Lampka jak w karcie HA: AUTO miga przy zamykaniu,
-      # ALWAYS_BLINK podczas kazdego ruchu, NO_BLINK swieci stale.
-      - lvgl.obj.update:
-          id: gate_beacon
-          bg_color: 0xFFAA00
-          bg_opa: !lambda |-
-            if (!id(brama_ha_status).has_state()) return LV_OPA_TRANSP;
-            const std::string s = id(brama_ha_status).state;
-            const bool opening = s.find("Otwieranie") != std::string::npos || s.find("Furtka") != std::string::npos;
-            const bool open = s == "Otwarta";
-            const bool closing = s.find("Zamykanie") != std::string::npos;
-            if (opening || open) return LV_OPA_COVER;
-            if (closing) return (((esphome::millis)() / 500) % 2) == 0 ? LV_OPA_COVER : LV_OPA_TRANSP;
-            // Wirtualna lampka nie wykonuje błysku po zamknięciu.
-            return LV_OPA_TRANSP;
-      - lvgl.obj.update:
-          id: gate_beacon
-          shadow_opa: !lambda |-
-            if (!id(brama_ha_status).has_state()) return 0;
-            const std::string s = id(brama_ha_status).state;
-            const bool opening = s.find("Otwieranie") != std::string::npos || s.find("Furtka") != std::string::npos;
-            const bool open = s == "Otwarta";
-            const bool closing = s.find("Zamykanie") != std::string::npos;
-            if (opening || open) return 230;
-            if (closing) return (((esphome::millis)() / 500) % 2) == 0 ? 230 : 0;
-            return 0;
+      # Elementy strony bramy odswiezamy tylko gdy strona jest aktywna.
+      - if:
+          condition:
+            lambda: 'return id(brama_page_active);'
+          then:
+            # Lampka jak w karcie HA: AUTO miga przy zamykaniu,
+            # ALWAYS_BLINK podczas kazdego ruchu, NO_BLINK swieci stale.
+            - lvgl.obj.update:
+                id: gate_beacon
+                bg_color: 0xFFAA00
+                bg_opa: !lambda |-
+                  if (!id(brama_ha_status).has_state()) return LV_OPA_TRANSP;
+                  const std::string &s = id(brama_ha_status).state;
+                  const bool opening = s.find("Otwieranie") != std::string::npos || s.find("Furtka") != std::string::npos;
+                  const bool open = s == "Otwarta";
+                  const bool closing = s.find("Zamykanie") != std::string::npos;
+                  if (opening || open) return LV_OPA_COVER;
+                  if (closing) return (((esphome::millis)() / 500) % 2) == 0 ? LV_OPA_COVER : LV_OPA_TRANSP;
+                  // Wirtualna lampka nie wykonuje błysku po zamknięciu.
+                  return LV_OPA_TRANSP;
+            - lvgl.obj.update:
+                id: gate_beacon
+                shadow_opa: !lambda |-
+                  if (!id(brama_ha_status).has_state()) return 0;
+                  const std::string &s = id(brama_ha_status).state;
+                  const bool opening = s.find("Otwieranie") != std::string::npos || s.find("Furtka") != std::string::npos;
+                  const bool open = s == "Otwarta";
+                  const bool closing = s.find("Zamykanie") != std::string::npos;
+                  if (opening || open) return 230;
+                  if (closing) return (((esphome::millis)() / 500) % 2) == 0 ? 230 : 0;
+                  return 0;
+            # Aktywna blokada P3 pulsuje na czerwono.
+            - lvgl.label.update:
+                id: lbl_brama_warning
+                text_color: !lambda |-
+                  const bool lock = id(brama_manual_lock_state).has_state() &&
+                                    id(brama_manual_lock_state).state == "on";
+                  if (!lock) return id(brama_photocell).state
+                    ? lv_color_hex(0xFFCC00) : lv_color_hex(0xFF3333);
+                  return (((esphome::millis)() / 350) % 2) == 0
+                    ? lv_color_hex(0xFF3333) : lv_color_hex(0x8B0000);
       # Fizyczna dioda RGB: sygnalizacja cyklu bramy.
+      # Kazda akcja tylko przy faktycznej zmianie koloru/stanu diody
+      # (inaczej co 250 ms powstaje zbedna publikacja stanu: log + API do HA).
       - if:
           condition:
             lambda: 'return id(brama_ha_status).has_state() && (id(brama_ha_status).state.find("Otwieranie") != std::string::npos || id(brama_ha_status).state.find("Furtka") != std::string::npos);'
           then:
-            - light.turn_on:
-                id: status_led
-                red: 1.0
-                green: 0.55
-                blue: 0.0
-                brightness: 100%
-                transition_length: 0s
+            # Otwieranie / furtka: pomaranczowy staly.
+            - if:
+                condition:
+                  lambda: |-
+                    auto v = id(status_led).current_values;
+                    return !v.is_on() || fabsf(v.get_red() - 1.0f) > 0.05f || fabsf(v.get_green() - 0.55f) > 0.05f || v.get_blue() > 0.05f;
+                then:
+                  - light.turn_on:
+                      id: status_led
+                      red: 1.0
+                      green: 0.55
+                      blue: 0.0
+                      brightness: 100%
+                      transition_length: 0s
           else:
             - if:
                 condition:
                   lambda: 'return id(brama_ha_status).has_state() && id(brama_ha_status).state == "Otwarta";'
                 then:
-                  - light.turn_on:
-                      id: status_led
-                      red: 1.0
-                      green: 0.0
-                      blue: 0.0
-                      brightness: 100%
-                      transition_length: 0s
+                  # Otwarta: czerwony staly.
+                  - if:
+                      condition:
+                        lambda: |-
+                          auto v = id(status_led).current_values;
+                          return !v.is_on() || fabsf(v.get_red() - 1.0f) > 0.05f || v.get_green() > 0.05f || v.get_blue() > 0.05f;
+                      then:
+                        - light.turn_on:
+                            id: status_led
+                            red: 1.0
+                            green: 0.0
+                            blue: 0.0
+                            brightness: 100%
+                            transition_length: 0s
                 else:
                   - if:
                       condition:
                         lambda: 'return id(brama_ha_status).has_state() && id(brama_ha_status).state.find("Zamykanie") != std::string::npos;'
                       then:
+                        # Zamykanie: pomaranczowy miga.
                         - if:
                             condition:
                               lambda: 'return (((esphome::millis)() / 500) % 2) == 0;'
                             then:
-                              - light.turn_on:
-                                  id: status_led
-                                  red: 1.0
-                                  green: 0.55
-                                  blue: 0.0
-                                  brightness: 100%
-                                  transition_length: 0s
+                              - if:
+                                  condition:
+                                    lambda: |-
+                                      auto v = id(status_led).current_values;
+                                      return !v.is_on() || fabsf(v.get_red() - 1.0f) > 0.05f || fabsf(v.get_green() - 0.55f) > 0.05f || v.get_blue() > 0.05f;
+                                  then:
+                                    - light.turn_on:
+                                        id: status_led
+                                        red: 1.0
+                                        green: 0.55
+                                        blue: 0.0
+                                        brightness: 100%
+                                        transition_length: 0s
                             else:
-                              - light.turn_off:
-                                  id: status_led
-                                  transition_length: 0s
+                              - if:
+                                  condition:
+                                    lambda: 'return id(status_led).current_values.is_on();'
+                                  then:
+                                    - light.turn_off:
+                                        id: status_led
+                                        transition_length: 0s
                       else:
                         - if:
                             condition:
                               lambda: 'return id(brama_closed_flash_ms) > 0 && ((esphome::millis)() - id(brama_closed_flash_ms)) < 650;'
                             then:
-                              - light.turn_on:
-                                  id: status_led
-                                  red: 0.0
-                                  green: 1.0
-                                  blue: 0.0
-                                  brightness: 100%
-                                  transition_length: 0s
+                              # Chwilowy zielony blysk po zamknieciu.
+                              - if:
+                                  condition:
+                                    lambda: |-
+                                      auto v = id(status_led).current_values;
+                                      return !v.is_on() || v.get_red() > 0.05f || fabsf(v.get_green() - 1.0f) > 0.05f || v.get_blue() > 0.05f;
+                                  then:
+                                    - light.turn_on:
+                                        id: status_led
+                                        red: 0.0
+                                        green: 1.0
+                                        blue: 0.0
+                                        brightness: 100%
+                                        transition_length: 0s
                             else:
-                              - light.turn_off:
-                                  id: status_led
-                                  transition_length: 0s
-      # Aktywna blokada P3 pulsuje na czerwono.
-      - lvgl.label.update:
-          id: lbl_brama_warning
-          text_color: !lambda |-
-            const bool lock = id(brama_manual_lock_state).has_state() &&
-                              id(brama_manual_lock_state).state == "on";
-            if (!lock) return id(brama_photocell).state
-              ? lv_color_hex(0xFFCC00) : lv_color_hex(0xFF3333);
-            return (((esphome::millis)() / 350) % 2) == 0
-              ? lv_color_hex(0xFF3333) : lv_color_hex(0x8B0000);
+                              # Stan spoczynkowy: dioda wylaczona (tylko jesli swieci).
+                              - if:
+                                  condition:
+                                    lambda: 'return id(status_led).current_values.is_on();'
+                                  then:
+                                    - light.turn_off:
+                                        id: status_led
+                                        transition_length: 0s
   - interval: 20ms
     then:
       - lambda: |-
@@ -112,11 +164,16 @@ interval:
           if (progress > 1.0f) progress = 1.0f;
           id(brama_position_visual) = id(brama_position_start) +
             (id(brama_position_target) - id(brama_position_start)) * progress;
-      - lvgl.obj.update:
-          id: gate_leaf
-          x: !lambda |-
-            const int direction = (id(brama_ha_direction).has_state() && id(brama_ha_direction).state == "left") ? -1 : 1;
-            return 27 + direction * (int)(id(brama_position_visual) * 1.026f);
+      # Skrzydlo przesuwamy tylko gdy strona bramy jest aktywna.
+      - if:
+          condition:
+            lambda: 'return id(brama_page_active);'
+          then:
+            - lvgl.obj.update:
+                id: gate_leaf
+                x: !lambda |-
+                  const int direction = (id(brama_ha_direction).has_state() && id(brama_ha_direction).state == "left") ? -1 : 1;
+                  return 27 + direction * (int)(id(brama_position_visual) * 1.026f);
   # Automatyczny powrot dopiero po potwierdzonym zamknieciu i 2 s stabilnego stanu.
   - interval: 100ms
     then:
