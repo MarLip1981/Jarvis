@@ -224,7 +224,13 @@ sensor:
       then:
         - if:
             condition:
-              lambda: 'return !id(screen_dimmed) && !id(screen_off);'
+              # Ustawiamy jasność tylko gdy faktycznie się zmieniła (albo ekran
+              # był wygaszony). Inaczej co 5 s generujemy zbędną publikację
+              # stanu światła (log + API do HA).
+              lambda: |-
+                if (id(screen_dimmed) || id(screen_off)) return false;
+                auto v = id(tft_backlight).current_values;
+                return !v.is_on() || fabsf(v.get_brightness() - x) > 0.02f;
             then:
               - light.turn_on:
                   id: tft_backlight
