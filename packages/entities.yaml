@@ -1,4 +1,989 @@
-# JARVIS 2.0 — STRONY SYPIALNI I ERNIEGO
+# JARVIS 2.0 — ENCJE HOME ASSISTANT I SENSORY LOKALNE
+# Moduł wydzielony mechanicznie z room-switcher-cyd (3).yaml.
+# Na tym etapie zachowujemy istniejącą logikę i identyfikatory.
+#
+# ZMIANY (oszczędzanie RAM):
+# - usunięte duplikaty subskrypcji lamp: binary_sensor state_salon_lampka,
+#   state_erni_lampa, state_sypialnia_lampa oraz switch sypialnia_lampa,
+#   erni_lampa (etykiety odświeża interval 1s w runtime.yaml z tekstów *_raw,
+#   a sterowanie idzie przez homeassistant.action light.toggle),
+# - usunięte nieużywane atrybuty bramy: gate_button_event_state,
+#   wicket_button_event_state, lamp_mode,
+# - internal: true dla cpu_temp_sensor, ambient_light_raw i wifi_db
+#   (mniej ruchu API; lokalne on_value nadal działają).
+
+sensor:
+  - platform: homeassistant
+    id: radio_glosnosc_attr
+    entity_id: number.salon_atlascube_radio_glosnosc
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - if:
+            condition:
+              lambda: 'return !std::isnan(x);'
+            then:
+              - lvgl.slider.update:
+                  id: slider_radio_glosnosc
+                  value: !lambda 'return (int) x;'
+              - lvgl.label.update:
+                  id: lbl_radio_glosnosc
+                  text: !lambda |-
+                    char buf[24];
+                    snprintf(buf, sizeof(buf), "Głośność %d", (int) x);
+                    return std::string(buf);
+            else:
+              - lvgl.label.update:
+                  id: lbl_radio_glosnosc
+                  text: "Głośność --"
+
+  - platform: homeassistant
+    id: salon_brightness_attr
+    entity_id: light.salon_lampka
+    attribute: brightness
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - if:
+            condition:
+              lambda: 'return id(lamp_selected) == "salon" && !std::isnan(x);'
+            then:
+              - lvgl.slider.update:
+                  id: slider_lampa_brightness
+                  value: !lambda 'return (int)(x / 255.0 * 100.0);'
+              - lvgl.label.update:
+                  id: lbl_lampa_brightness_val
+                  text: !lambda |-
+                    char buf[12];
+                    snprintf(buf, sizeof(buf), "%d%%", (int)(x / 255.0 * 100.0));
+                    return std::string(buf);
+
+
+  - platform: homeassistant
+    id: adresowka_brightness_attr
+    entity_id: light.adresowka
+    attribute: brightness
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - if:
+            condition:
+              lambda: 'return id(lamp_selected) == "adresowka" && !std::isnan(x);'
+            then:
+              - lvgl.slider.update:
+                  id: slider_lampa_brightness
+                  value: !lambda 'return (int)(x / 255.0 * 100.0);'
+              - lvgl.label.update:
+                  id: lbl_lampa_brightness_val
+                  text: !lambda |-
+                    char buf[12];
+                    snprintf(buf, sizeof(buf), "%d%%", (int)(x / 255.0 * 100.0));
+                    return std::string(buf);
+
+
+  # TEST 046: odczyt jasności lampy Wejście / schodki z Home Assistant.
+  - platform: homeassistant
+    id: wejscie_schodki_brightness_attr
+    entity_id: light.wejscie_schodki
+    attribute: brightness
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - if:
+            condition:
+              lambda: 'return id(lamp_selected) == "wejscie_schodki" && !std::isnan(x);'
+            then:
+              - lvgl.slider.update:
+                  id: slider_lampa_brightness
+                  value: !lambda 'return (int)(x / 255.0 * 100.0);'
+              - lvgl.label.update:
+                  id: lbl_lampa_brightness_val
+                  text: !lambda |-
+                    char buf[12];
+                    snprintf(buf, sizeof(buf), "%d%%", (int)(x / 255.0 * 100.0));
+                    return std::string(buf);
+
+  - platform: homeassistant
+    id: piec_current_temp
+    entity_id: climate.dom_zone_ogrzewanie_circuit_0_climate
+    attribute: current_temperature
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_piec_temp
+            text: !lambda |-
+              char buf[24];
+              snprintf(buf, sizeof(buf), "%.1f °C", x);
+              return std::string(buf);
+
+  - platform: homeassistant
+    id: piec_target_temp
+    entity_id: climate.dom_zone_ogrzewanie_circuit_0_climate
+    attribute: temperature
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - globals.set:
+            id: cache_piec_target
+            value: !lambda "return x;"
+        - lvgl.label.update:
+            id: lbl_piec_target
+            text: !lambda |-
+              char buf[24];
+              snprintf(buf, sizeof(buf), "%.1f °C", x);
+              return std::string(buf);
+
+  - platform: homeassistant
+    id: cwu_tank_temp
+    entity_id: sensor.dom_domestic_hot_water_0_tank_temperature
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_cwu_temp
+            text: !lambda |-
+              char buf[24];
+              snprintf(buf, sizeof(buf), "%.1f °C", x);
+              return std::string(buf);
+
+  - platform: homeassistant
+    id: pulpit_indoor_temp
+    entity_id: sensor.kuchnia_piec_ogrzewanie_current_temperature
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - globals.set:
+            id: cache_indoor_temp
+            value: !lambda 'return x;'
+        - script.execute: update_pulpit_climate_line
+
+  - platform: homeassistant
+    id: pulpit_humidity
+    entity_id: sensor.dom_zone_ogrzewanie_circuit_0_humidity
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - globals.set:
+            id: cache_humidity
+            value: !lambda 'return x;'
+        - script.execute: update_pulpit_climate_line
+
+  - platform: homeassistant
+    id: pulpit_outdoor_temp
+    entity_id: sensor.dom_outdoor_temperature
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - globals.set:
+            id: cache_outdoor_temp
+            value: !lambda 'return x;'
+        - script.execute: update_pulpit_climate_line
+
+  - platform: homeassistant
+    id: erni_brightness_attr
+    entity_id: light.mlody_lampka_nocna
+    attribute: brightness
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - if:
+            condition:
+              lambda: 'return id(lamp_selected) == "erni" && !std::isnan(x);'
+            then:
+              - lvgl.slider.update:
+                  id: slider_lampa_brightness
+                  value: !lambda 'return (int)(x / 255.0 * 100.0);'
+              - lvgl.label.update:
+                  id: lbl_lampa_brightness_val
+                  text: !lambda |-
+                    char buf[12];
+                    snprintf(buf, sizeof(buf), "%d%%", (int)(x / 255.0 * 100.0));
+                    return std::string(buf);
+
+
+  - platform: internal_temperature
+    id: cpu_temp_sensor
+    name: "Temperatura CPU"
+    internal: true
+  - platform: adc
+    pin: GPIO34
+    id: ambient_light_raw
+    name: "Czujnik światła (surowy)"
+    internal: true
+    update_interval: 5s
+    attenuation: 12db
+    filters:
+      - lambda: |-
+          // odwracamy i skalujemy orientacyjnie do 0.1 - 1.0
+          float v = 1.0 - x;
+          if (v < 0.2) v = 0.2;
+          if (v > 1.0) v = 1.0;
+          return v;
+    on_value:
+      then:
+        - if:
+            condition:
+              lambda: 'return !id(screen_dimmed) && !id(screen_off);'
+            then:
+              - light.turn_on:
+                  id: tft_backlight
+                  brightness: !lambda "return x;"
+                  transition_length: 500ms
+
+  # Pomiar baterii 1S (jedno ogniwo lub dwa ogniwa 18650 rownolegle).
+  # Dzielnik: BAT+ -- 100k -- GPIO35 -- 33k -- GND.
+  # Przy 4.2 V na baterii ADC widzi ok. 1.04 V. GPIO35 nalezy do ADC1.
+  - platform: adc
+    pin: GPIO35
+    id: battery_voltage
+    name: "Napięcie baterii Jarvis"
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: 10s
+    attenuation: 12db
+    filters:
+      - multiply: 4.0303
+  # Procent jest orientacyjnym oszacowaniem dla ogniwa Li-Ion 1S.
+  # Napiecie mocno zalezy od obciazenia i temperatury; nie zastapi BMS.
+  - platform: template
+    id: battery_percent
+    name: "Poziom baterii Jarvis"
+    unit_of_measurement: "%"
+    device_class: battery
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      const float v = id(battery_voltage).state;
+      if (!std::isfinite(v) || v < 2.5f || v > 4.35f) return NAN;
+      if (v >= 4.20f) return 100.0f;
+      if (v >= 4.10f) return 90.0f + (v - 4.10f) * 100.0f;
+      if (v >= 4.00f) return 80.0f + (v - 4.00f) * 100.0f;
+      if (v >= 3.90f) return 60.0f + (v - 3.90f) * 200.0f;
+      if (v >= 3.80f) return 40.0f + (v - 3.80f) * 200.0f;
+      if (v >= 3.70f) return 20.0f + (v - 3.70f) * 200.0f;
+      if (v >= 3.60f) return 10.0f + (v - 3.60f) * 100.0f;
+      if (v >= 3.50f) return 5.0f + (v - 3.50f) * 50.0f;
+      if (v >= 3.30f) return (v - 3.30f) * 25.0f;
+      return 0.0f;
+  - platform: homeassistant
+    id: brama_ha_position
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: gate_position
+    internal: true
+    on_value:
+      then:
+        - if:
+            condition:
+              lambda: 'return std::isfinite(x);'
+            then:
+              - globals.set:
+                  id: brama_position_start
+                  value: !lambda 'return id(brama_position_visual);'
+              - globals.set:
+                  id: brama_position_target
+                  value: !lambda |-
+                    float position = x;
+                    if (position < 0.0f) position = 0.0f;
+                    if (position > 100.0f) position = 100.0f;
+                    return position;
+              - globals.set:
+                  id: brama_position_started_ms
+                  value: !lambda 'return (esphome::millis)();'
+              - lvgl.label.update:
+                  id: lbl_brama_position
+                  text: !lambda |-
+                    char buf[24];
+                    snprintf(buf, sizeof(buf), "Pozycja: %.0f%%", x);
+                    return std::string(buf);
+              - if:
+                  condition:
+                    lambda: |-
+                      return id(brama_ha_status).has_state() &&
+                        (id(brama_ha_status).state.find("Otwieranie") != std::string::npos ||
+                         id(brama_ha_status).state.find("Zamykanie") != std::string::npos ||
+                         id(brama_ha_status).state.find("Furtka") != std::string::npos);
+                  then:
+                    - lvgl.label.update:
+                        id: lbl_pulpit_brama_status
+                        text: !lambda |-
+                          char buf[32];
+                          const std::string status = id(brama_ha_status).state;
+                          snprintf(buf, sizeof(buf), "%s %.0f%%",
+                            status.find("Zamykanie") != std::string::npos ? "zamykanie" : "otwieranie",
+                            x);
+                          return std::string(buf);
+                        text_color: !lambda 'return lv_color_hex(0xFFAA00);'
+
+  - platform: wifi_signal
+    id: wifi_db
+    name: "Sygnał Wi-Fi"
+    internal: true
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.obj.update:
+            id: wifi_bar1
+            bg_color: !lambda 'return x >= -85 ? lv_color_hex(0x00FF00) : lv_color_hex(0x555555);'
+        - lvgl.obj.update:
+            id: wifi_bar2
+            bg_color: !lambda 'return x >= -75 ? lv_color_hex(0x00FF00) : lv_color_hex(0x555555);'
+        - lvgl.obj.update:
+            id: wifi_bar3
+            bg_color: !lambda 'return x >= -65 ? lv_color_hex(0x00FF00) : lv_color_hex(0x555555);'
+        - lvgl.obj.update:
+            id: wifi_bar4
+            bg_color: !lambda 'return x >= -55 ? lv_color_hex(0x00FF00) : lv_color_hex(0x555555);'
+
+  # Pomiar baterii 1S jest realizowany przez dzielnik na GPIO35.
+
+# Status polaczenia z HA (API) - do ikonki HA w gornym pasku
+binary_sensor:
+  - platform: homeassistant
+    id: brama_pedestrian_enabled
+    entity_id: binary_sensor.brama_przesuwna_bft_tryb_furtki
+    on_state:
+      then:
+        - lvgl.obj.update:
+            id: btn_pulpit_furtka
+            hidden: !lambda 'return !x;'
+        - lvgl.obj.update:
+            id: btn_brama_karta_pedestrian
+            hidden: !lambda 'return !x && (!id(brama_lighting_enabled).has_state() || id(brama_lighting_enabled).state != "true");'
+        - lvgl.label.update:
+            id: lbl_brama_aux_button
+            text: !lambda |-
+              return x ? std::string("FURTKA") : std::string("OŚWIETLENIE");
+  - platform: homeassistant
+    id: brama_photocell
+    entity_id: binary_sensor.wjazd_brama_wjazdowa_fotokomorka_przeszkoda
+    on_state:
+      then:
+        - lvgl.obj.update:
+            id: lbl_brama_warning
+            hidden: !lambda 'return !x && (!id(brama_manual_lock_state).has_state() || id(brama_manual_lock_state).state != "on");'
+        - lvgl.label.update:
+            id: lbl_brama_warning
+            text: !lambda |-
+              const bool lock = id(brama_manual_lock_state).has_state() && id(brama_manual_lock_state).state == "on";
+              return lock ? std::string("BLOKADA ZAMKNIĘCIA") : std::string("UWAGA: FOTOKOMÓRKA");
+            text_color: !lambda |-
+              return (id(brama_manual_lock_state).has_state() && id(brama_manual_lock_state).state == "on")
+                ? lv_color_hex(0xFF3333) : lv_color_hex(0xFFCC00);
+        - lvgl.obj.update:
+            id: lbl_brama_warning_icon
+            hidden: !lambda 'return !x && (!id(brama_manual_lock_state).has_state() || id(brama_manual_lock_state).state != "on");'
+        - lvgl.label.update:
+            id: lbl_brama_warning_icon
+            text_color: !lambda |-
+              return (id(brama_manual_lock_state).has_state() && id(brama_manual_lock_state).state == "on")
+                ? lv_color_hex(0xFF3333) : lv_color_hex(0xFFCC00);
+
+  - platform: gpio
+    # GPIO0 jest pinem BOOT ESP32. Przycisk działa jako zwykłe wejście po starcie,
+    # ale jego przytrzymanie podczas resetu może uruchomić tryb bootloadera.
+    # Wyciszamy ostrzeżenie, nie zmieniając działania przycisku.
+    pin:
+      number: GPIO0
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+      ignore_strapping_warning: true
+    id: sw1_button
+    name: "Przycisk SW1"
+    internal: true
+    filters:
+      - delayed_on: 20ms
+    on_press:
+      - globals.set:
+          id: last_activity_ms
+          value: !lambda 'return (esphome::millis)();'
+      - if:
+          condition:
+            lambda: 'return id(screen_dimmed) || id(screen_off);'
+          then:
+            - globals.set:
+                id: screen_dimmed
+                value: "false"
+            - globals.set:
+                id: screen_off
+                value: "false"
+            - component.update: ambient_light_raw
+
+  - platform: status
+    id: node_status
+    name: "Status połączenia"
+    on_state:
+      then:
+        - lvgl.label.update:
+            id: lbl_ha
+            text_color: !lambda 'return x ? lv_color_hex(0x00FF00) : lv_color_hex(0xFF0000);'
+
+  - platform: homeassistant
+    id: state_drzwi
+    entity_id: binary_sensor.intelignty_czujnik_otwarcia_melink_drzwi
+    on_state:
+      then:
+        - script.execute: ha_rx_flash
+
+        - if:
+            condition:
+              lambda: 'return x;'
+            then:
+              # Drzwi wlasnie sie otworzyly - zapamietujemy moment
+              - globals.set:
+                  id: door_open_since_ms
+                  value: !lambda 'return (esphome::millis)();'
+        # Sam tekst na ekranie NIE jest ustawiany tutaj - w interval
+        # 1s nizej jest jedno miejsce, ktore co sekunde odswieza tekst
+        # na podstawie AKTUALNEGO stanu (dokladnie tak jak licznik lamp),
+        # zamiast polegac wylacznie na zlapaniu tego zdarzenia.
+
+text_sensor:
+  # Surowe stany encji lamp z HA. Tekst rozroznia takze unavailable/unknown,
+  # czego nie da sie wiarygodnie odczytac z samego binary_sensor.
+  # Etykiety lamp salonu/sypialni/Erniego odswieza interval 1s (runtime.yaml);
+  # ha_rx_flash zastepuje blysk strzalki, ktory dawaly usuniete binary_sensory.
+  - platform: homeassistant
+    id: state_salon_lampka_raw
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - script.execute: prepare_lamp_page
+    entity_id: light.salon_lampka
+    internal: true
+
+  - platform: homeassistant
+    id: state_sypialnia_lampa_raw
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - script.execute: prepare_lamp_page
+    entity_id: light.studio
+    internal: true
+
+  - platform: homeassistant
+    id: state_erni_lampa_raw
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - script.execute: prepare_lamp_page
+    entity_id: light.mlody_lampka_nocna
+    internal: true
+
+  - platform: homeassistant
+    id: state_adresowka_lampa_raw
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
+    entity_id: light.adresowka
+    internal: true
+
+  - platform: homeassistant
+    id: state_wejscie_schodki_lampa_raw
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
+    entity_id: light.wejscie_schodki
+    internal: true
+
+  - platform: homeassistant
+    id: state_outdoor_wjazd_raw
+    entity_id: light.oswietlenie_zewnetrzne_wjazd
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
+    internal: true
+
+  - platform: homeassistant
+    id: state_outdoor_podworko_raw
+    entity_id: light.oswietlenie_zewnetrzne_podworko
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
+    internal: true
+
+  - platform: homeassistant
+    id: state_adresowka_sos_raw
+    entity_id: input_boolean.tryb_sos_adresowki
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
+    internal: true
+
+  - platform: homeassistant
+    id: radio_stacja
+    entity_id: sensor.atlascube_radio_stacja_radiowa
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_radio_stacja
+            text: !lambda 'return x;'
+        - lvgl.label.update:
+            id: lbl_pulpit_radio
+            text: !lambda |-
+              if (!id(radio_is_playing)) return std::string("Radio:   nie gra");
+              std::string station = x;
+              std::string track = id(radio_tytul).state;
+              if (station.empty()) station = "--";
+              if (track.empty()) track = "--";
+              return std::string("Radio:   ") + station + "  * " + track;
+
+  - platform: homeassistant
+    id: radio_tytul
+    entity_id: sensor.atlascube_radio_tytul_utworu
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_radio_tytul
+            text: !lambda 'return x;'
+        - lvgl.label.update:
+            id: lbl_pulpit_radio
+            text: !lambda |-
+              if (!id(radio_is_playing)) return std::string("Radio:   nie gra");
+              std::string station = id(radio_stacja).state;
+              std::string track = x;
+              if (station.empty()) station = "--";
+              if (track.empty()) track = "--";
+              return std::string("Radio:   ") + station + "  * " + track;
+
+  # Mały URL 200x200 z encji AtlasCube TEST 0.5.8 (stan encji; duży wariant pozostaje po stronie HA).
+  - platform: homeassistant
+    id: radio_cover_url
+    entity_id: sensor.atlascube_radio_cover_url_test
+    internal: true
+    on_value:
+      then:
+        - if:
+            condition:
+              lambda: 'return x.rfind("/local/atlascube-radio-covers-test/", 0) != 0;'
+            then:
+              - online_image.release: img_radio_cover
+              - lvgl.widget.hide: img_radio_cover_widget
+              - lvgl.widget.show: obj_radio_cover_placeholder
+            else:
+              - logger.log:
+                  level: INFO
+                  format: "JARVIS RADIO: otrzymano lokalny adres okladki z Home Assistant"
+              - lvgl.widget.show: obj_radio_cover_placeholder
+              - lvgl.widget.hide: img_radio_cover_widget
+              - lambda: |-
+                  // Staly bufor RGB565: 120 x 120 x 2 B = 28 800 B.
+                  // Pamiec jest rezerwowana statycznie, poza alokatorem heap.
+                  alignas(4) static uint8_t radio_cover_buffer[120 * 120 * 2];
+
+                  // Nie podmieniamy bufora w trakcie trwajacego dekodowania.
+                  if (id(img_radio_cover).is_decoding()) {
+                    ESP_LOGW("JARVIS RADIO", "Pominieto URL: poprzednia okladka jest jeszcze dekodowana");
+                    return;
+                  }
+
+                  if (!id(img_radio_cover).set_external_buffer(radio_cover_buffer, 120, 120)) {
+                    ESP_LOGE("JARVIS RADIO", "Nie udalo sie podlaczyc stalego bufora 120x120 RGB565");
+                    return;
+                  }
+
+                  const uint32_t free_heap = esp_get_free_heap_size();
+                  const uint32_t min_free_heap = esp_get_minimum_free_heap_size();
+                  const size_t largest_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+                  ESP_LOGI("JARVIS RAM",
+                           "PRZED OKLADKA: wolny heap=%u B, minimum od startu=%u B, najwiekszy blok=%u B",
+                           static_cast<unsigned>(free_heap),
+                           static_cast<unsigned>(min_free_heap),
+                           static_cast<unsigned>(largest_block));
+
+                  id(img_radio_cover).set_url(std::string("http://192.168.1.100:8123") + x);
+                  id(img_radio_cover).update();
+
+  - platform: homeassistant
+    id: radio_stan
+    entity_id: sensor.atlascube_9140_playback
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        # Sensor Atlascube zwraca "playing" podczas odtwarzania; pozostale stany
+        # traktujemy jako zatrzymane radio.
+        - globals.set:
+            id: radio_is_playing
+            value: !lambda 'return (x == "playing");'
+        - lvgl.label.update:
+            id: lbl_radio_playstop_icon
+            text: !lambda |-
+              return (x == "playing") ? std::string("\U000F0666") : std::string("\U000F040C");
+        - lvgl.label.update:
+            id: lbl_pulpit_radio_icon
+            text_color: !lambda |-
+              return (x == "playing") ? lv_color_hex(0x00FF00) : lv_color_hex(0x888888);
+        - lvgl.label.update:
+            id: lbl_pulpit_radio
+            text: !lambda |-
+              if (x != "playing") return std::string("Radio:   nie gra");
+              std::string station = id(radio_stacja).state;
+              std::string track = id(radio_tytul).state;
+              if (station.empty()) station = "--";
+              if (track.empty()) track = "--";
+              return std::string("Radio:   ") + station + "  * " + track;
+
+  - platform: homeassistant
+    id: tv_state
+    entity_id: media_player.tv_samsung_7_series_49_2
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_tv_status
+            text: !lambda |-
+              if (x == "off") return std::string("Stan: WYŁĄCZONY");
+              if (x == "unavailable" || x == "unknown" || x.empty()) return std::string("Stan: NIEDOSTĘPNY");
+              return std::string("Stan: WŁĄCZONY");
+            text_color: !lambda |-
+              if (x == "unavailable" || x == "unknown" || x.empty()) return lv_color_hex(0xFF3333);
+              return lv_color_hex(0xFFFFFF);
+        - lvgl.label.update:
+            id: lbl_tv_status_icon
+            text_color: !lambda |-
+              if (x == "unavailable" || x == "unknown" || x.empty()) return lv_color_hex(0xFF3333);
+              return x == "off" ? lv_color_hex(0x888888) : lv_color_hex(0x00FF00);
+
+  - platform: homeassistant
+    id: piec_hvac_mode
+    entity_id: climate.dom_zone_ogrzewanie_circuit_0_climate
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.button.update:
+            id: btn_piec_auto
+            bg_color: !lambda 'return (x == "auto") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_piec_off
+            bg_color: !lambda 'return (x == "off") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+
+  - platform: homeassistant
+    id: cwu_mode
+    entity_id: water_heater.dom_domestic_hot_water_0
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_cwu_status
+            text: !lambda 'return std::string("Status: ") + x;'
+        - lvgl.button.update:
+            id: btn_cwu_auto
+            bg_color: !lambda 'return (x == "Auto") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_cwu_off
+            bg_color: !lambda 'return (x == "Off") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_cwu_day
+            bg_color: !lambda 'return (x == "Day") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_cwu_boost
+            bg_color: !lambda 'return (x == "Cylinder Boost") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+
+  - platform: homeassistant
+    id: state_scena_studio
+    entity_id: input_select.animacja_swiatla_studio
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.button.update:
+            id: btn_scene_auto
+            bg_color: !lambda 'return (x == "AUTO") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_scene_bialy
+            bg_color: !lambda 'return (x == "Bialy") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_scene_wschod
+            bg_color: !lambda 'return (x == "Wschod") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_scene_zachod
+            bg_color: !lambda 'return (x == "Zachod") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_scene_tecza
+            bg_color: !lambda 'return (x == "Tecza") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+        - lvgl.button.update:
+            id: btn_scene_ognisko
+            bg_color: !lambda 'return (x == "Ognisko") ? lv_color_hex(0x3A6A84) : lv_color_hex(0x18232B);'
+
+
+  - platform: homeassistant
+    id: state_scena_opis
+    entity_id: input_text.aktualna_scena_studio
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_scena_studio
+            text: !lambda 'return x;'
+
+
+  - platform: homeassistant
+    id: state_piec
+    entity_id: sensor.dom_circuit_0_state
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - lvgl.label.update:
+            id: lbl_piec_mode
+            text: !lambda |-
+              return (x == "HEATING")
+                ? std::string("#FFAA00 GRZEJE#")
+                : (x == "STANDBY")
+                  ? std::string("#00FF00 CZUWA#")
+                  : std::string("#888888 --");
+        - lvgl.label.update:
+            id: lbl_pulpit_piec
+            text: !lambda |-
+              return (x == "HEATING")
+                ? std::string("Piec:   #FFAA00 grzeje#")
+                : (x == "STANDBY")
+                  ? std::string("Piec:   #00FF00 nie pracuje#")
+                  : std::string("Piec:   #888888 brak danych#");
+        - lvgl.label.update:
+            id: lbl_piec_icon
+            text_color: !lambda |-
+              return (x == "HEATING") ? lv_color_hex(0xFFAA00) : lv_color_hex(0x888888);
+
+
+  - platform: homeassistant
+    id: brama_ha_status
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: gate_status
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        # Zapamiętaj ustawienia podświetlenia przed wymuszeniem 100% na cykl bramy.
+        - if:
+            condition:
+              lambda: 'return x.rfind("Zamknięta", 0) != 0 && x.rfind("Zamknieta", 0) != 0 && x != "unknown" && x != "unavailable" && !x.empty();'
+            then:
+              - if:
+                  condition:
+                    lambda: 'return !id(brama_backlight_override);'
+                  then:
+                    - globals.set:
+                        id: brama_backlight_original_on
+                        value: !lambda 'return id(tft_backlight).current_values.is_on();'
+                    - globals.set:
+                        id: brama_backlight_original_brightness
+                        value: !lambda 'return id(tft_backlight).current_values.get_brightness();'
+                    - globals.set:
+                        id: brama_backlight_override
+                        value: "true"
+              - globals.set:
+                  id: brama_closed_flash_ms
+                  value: "0"
+              - light.turn_on:
+                  id: tft_backlight
+                  brightness: 100%
+        - if:
+            condition:
+              lambda: 'return x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0;'
+            then:
+              - globals.set:
+                  id: brama_closed_flash_ms
+                  value: !lambda 'return (esphome::millis)();'
+        # Ruch wykryty bezposrednio z HA: karta bramy ma sie otworzyc
+        # niezaleznie od tego, skad przyszlo polecenie (pilot, HA lub Jarvis).
+        - if:
+            condition:
+              lambda: |-
+                return x.find("Otwieranie") != std::string::npos ||
+                       x.find("Zamykanie") != std::string::npos ||
+                       x.find("Furtka") != std::string::npos;
+            then:
+              - if:
+                  condition:
+                    lambda: 'return !id(brama_page_active);'
+                  then:
+                    - globals.set:
+                        id: brama_page_active
+                        value: "true"
+                    - globals.set:
+                        id: brama_waiting_for_motion
+                        value: "false"
+                    - globals.set:
+                        id: brama_closed_since_ms
+                        value: "0"
+                    - lvgl.page.show:
+                        id: page_brama
+                        animation: NONE
+                        time: 300ms
+        - lvgl.label.update:
+            id: lbl_brama_status_value
+            text: !lambda 'return x;'
+            text_color: !lambda |-
+              if (x.find("Otwarta") != std::string::npos || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x.find("Otwieranie") != std::string::npos ||
+                  x.find("Zamykanie") != std::string::npos ||
+                  x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
+              if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x00FF00);
+              return lv_color_hex(0x888888);
+        - lvgl.label.update:
+            id: lbl_brama_main_button
+            text: !lambda |-
+              if (x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos)
+                return std::string("STOP");
+              if (x.find("Otwarta") != std::string::npos) return std::string("ZAMKNIJ");
+              return std::string("BRAMA");
+        - lvgl.obj.update:
+            id: btn_brama_karta_main
+            width: !lambda 'return x.find("Otwarta") != std::string::npos ? 216 : 104;'
+        - lvgl.obj.update:
+            id: btn_brama_karta_pedestrian
+            hidden: !lambda |-
+              const bool opened = x.find("Otwarta") != std::string::npos;
+              const bool lighting = id(brama_lighting_enabled).has_state() &&
+                                    id(brama_lighting_enabled).state == "true";
+              return opened || (!id(brama_pedestrian_enabled).state && !lighting);
+        - lvgl.label.update:
+            id: lbl_pulpit_brama_status
+            text: !lambda |-
+              if (x == "Otwarta") return std::string("otwarta");
+              if (x == "Zatrzymanie Awaryjne!") return std::string("awaria");
+              if (x.find("Otwieranie") != std::string::npos ||
+                  x.find("Zamykanie") != std::string::npos ||
+                  x.find("Furtka") != std::string::npos) {
+                if (id(brama_ha_position).has_state() && std::isfinite(id(brama_ha_position).state)) {
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "%s %.0f%%",
+                    x.find("Zamykanie") != std::string::npos ? "zamykanie" : "otwieranie",
+                    id(brama_ha_position).state);
+                  return std::string(buf);
+                }
+                return std::string("w ruchu");
+              }
+              if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return std::string("zamknięta");
+              return std::string("--");
+            text_color: !lambda |-
+              if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x.find("Otwieranie") != std::string::npos ||
+                  x.find("Zamykanie") != std::string::npos ||
+                  x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
+              if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x00FF00);
+              return lv_color_hex(0x888888);
+        - lvgl.label.update:
+            id: lbl_pulpit_brama_icon
+            text: !lambda |-
+              const bool closed = x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0;
+              return closed ? std::string("\U000F0299") : std::string("\U000F116A");
+            text_color: !lambda |-
+              if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x888888);
+              if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x.find("Otwieranie") != std::string::npos ||
+                  x.find("Zamykanie") != std::string::npos ||
+                  x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
+              return lv_color_hex(0x888888);
+        - globals.set:
+            id: brama_closed_since_ms
+            value: !lambda |-
+              const bool closed = (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0);
+              if (!closed) {
+                if (x != "unknown" && x != "unavailable" && !x.empty()) id(brama_waiting_for_motion) = false;
+                return 0;
+              }
+              if (id(brama_page_active) && !id(brama_waiting_for_motion) && id(brama_closed_since_ms) == 0)
+                return (esphome::millis)();
+              return id(brama_closed_since_ms);
+  - platform: homeassistant
+    id: brama_ha_direction
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: opening_direction
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+  - platform: homeassistant
+    id: brama_main_button_entity
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: main_button_entity
+  - platform: homeassistant
+    id: brama_pedestrian_button_entity
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: pedestrian_button_entity
+  - platform: homeassistant
+    id: brama_manual_lock_entity
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: manual_lock_entity
+  - platform: homeassistant
+    id: brama_manual_lock_state
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: manual_lock_state
+    on_value:
+      then:
+        - lvgl.obj.update:
+            id: lbl_brama_warning
+            hidden: !lambda 'return x != "on" && (!id(brama_photocell).has_state() || !id(brama_photocell).state);'
+        - lvgl.obj.update:
+            id: lbl_brama_warning_icon
+            hidden: !lambda 'return x != "on" && (!id(brama_photocell).has_state() || !id(brama_photocell).state);'
+        - lvgl.label.update:
+            id: lbl_brama_warning
+            text: !lambda |-
+              const bool photo = id(brama_photocell).has_state() && id(brama_photocell).state;
+              return x == "on" ? std::string("BLOKADA ZAMKNIĘCIA") : std::string("UWAGA: FOTOKOMÓRKA");
+            text_color: !lambda 'return x == "on" ? lv_color_hex(0xFF3333) : lv_color_hex(0xFFCC00);'
+        - lvgl.label.update:
+            id: lbl_brama_warning_icon
+            text_color: !lambda 'return x == "on" ? lv_color_hex(0xFF3333) : lv_color_hex(0xFFCC00);'
+        - lvgl.label.update:
+            id: lbl_brama_lock_state
+            text: !lambda |-
+              if (x == "on") return std::string("WŁĄCZONA");
+              if (x == "off") return std::string("WYŁĄCZONA");
+              return std::string("--");
+            text_color: !lambda |-
+              return x == "on" ? lv_color_hex(0xFF4444) : x == "off"
+                ? lv_color_hex(0x00CC66) : lv_color_hex(0x888888);
+  - platform: homeassistant
+    id: brama_entrance_lighting_entity
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: entrance_lighting_entity
+  - platform: homeassistant
+    id: brama_entrance_lighting_state
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: entrance_lighting_state
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_brama_lighting_state
+            text: !lambda |-
+              if (x == "on") return std::string("WŁĄCZONE");
+              if (x == "off") return std::string("WYŁĄCZONE");
+              return std::string("--");
+            text_color: !lambda |-
+              return x == "on" ? lv_color_hex(0xFFCC00) : x == "off" ? lv_color_hex(0x00CC66) : lv_color_hex(0x888888);
+
+  - platform: homeassistant
+    id: brama_lighting_enabled
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: entrance_lighting_enabled_text
+    on_value:
+      then:
+        - lvgl.obj.update:
+            id: btn_brama_karta_pedestrian
+            hidden: !lambda 'return x != "true" && !id(brama_pedestrian_enabled).state;'
+        - lvgl.label.update:
+            id: lbl_brama_aux_button
+            text: !lambda |-
+              return id(brama_pedestrian_enabled).state ? std::string("FURTKA") : std::string("OŚWIETLENIE");
+
+
+button:
+  - platform: template
+    name: "Znajdź JARVIS"
+    id: find_device_button
+    on_press:
+      - script.execute: identify_device
+
+# ---------------------------------------------------------
+# LVGL
+# ---------------------------------------------------------# JARVIS 2.0 — STRONY SYPIALNI I ERNIEGO
 # Moduł wydzielony mechanicznie z room-switcher-cyd (3).yaml.
 # Na tym etapie zachowujemy istniejącą logikę i identyfikatory.
 #
