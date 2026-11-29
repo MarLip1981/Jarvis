@@ -2,7 +2,13 @@
 # Sekrety pozostają lokalnie w Home Assistant; nie trafiają do zdalnych packages.
 esphome:
   name: room-switcher
-  friendly_name: "Przelacznik pomieszczen"
+  friendly_name: "J A R V I S"
+
+  project:
+    name: MarLip1981.J A R V I S
+    #version: "V2.0 T046"  #arduino
+    version: "V2.0 T050i" #esp-idf
+  
   on_boot:
     priority: -100
     then:
@@ -24,8 +30,8 @@ wifi:
       password: !secret wifi_password
     - ssid: !secret wifi_backup_ssid
       password: !secret wifi_backup_pass
-  ap:
-    ssid: "RoomSwitcher"
+#  ap:
+#    ssid: "RoomSwitcher"
 
 api:
   encryption:
@@ -35,10 +41,14 @@ api:
 packages:
   jarvis_remote:
     url: https://github.com/MarLip1981/Jarvis
-    ref: main
+    #ref: main
+    #ref: test-main-ui
+    ref: test-esp-idf-migration-2026-11-28
+    
+    
     # Krótki interwał odświeżania zapobiega kompilacji ze starej kopii
     # z cache ESPHome po zmianach w repozytorium.
-    refresh: 1min
+    refresh: 1s
     files:
       - packages/hardware.yaml
       - packages/entities.yaml
@@ -47,8 +57,10 @@ packages:
       - packages/ui/pages/system.yaml
       - packages/ui/pages/dashboard.yaml
       - packages/ui/pages/living-room.yaml
+      - packages/ui/pages/tv.yaml
       - packages/ui/pages/bedrooms.yaml
       - packages/ui/pages/heating.yaml
       - packages/ui/pages/outdoor-lighting.yaml
       - packages/ui/pages/gate.yaml
+      - packages/ui/pages/radio.yaml
       - packages/runtime.yaml
