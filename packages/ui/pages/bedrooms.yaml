@@ -1,6 +1,10 @@
 # JARVIS 2.0 — STRONY SYPIALNI I ERNIEGO
 # Moduł wydzielony mechanicznie z room-switcher-cyd (3).yaml.
 # Na tym etapie zachowujemy istniejącą logikę i identyfikatory.
+#
+# ZMIANA (oszczędzanie RAM): switch.toggle sypialnia_lampa / erni_lampa
+# zastąpione przez homeassistant.action light.toggle (jak w salonie),
+# dzięki czemu switche homeassistant z entities.yaml nie są już potrzebne.
 
 lvgl:
   pages:
@@ -76,7 +80,10 @@ lvgl:
                               time: 200ms
                           - script.execute: prepare_lamp_page
                         else:
-                          - switch.toggle: sypialnia_lampa
+                          - homeassistant.action:
+                              action: light.toggle
+                              data:
+                                entity_id: light.studio
                     - script.execute: confirm_click
 
     # ------------------------------------------------------
@@ -240,12 +247,18 @@ lvgl:
                         condition:
                           lambda: 'return id(lamp_selected) == "studio";'
                         then:
-                          - switch.toggle: sypialnia_lampa
+                          - homeassistant.action:
+                              action: light.toggle
+                              data:
+                                entity_id: light.studio
                     - if:
                         condition:
                           lambda: 'return id(lamp_selected) == "erni";'
                         then:
-                          - switch.toggle: erni_lampa
+                          - homeassistant.action:
+                              action: light.toggle
+                              data:
+                                entity_id: light.mlody_lampka_nocna
                     - if:
                         condition:
                           lambda: 'return id(lamp_selected) == "adresowka";'
@@ -748,7 +761,10 @@ lvgl:
                           - script.execute: prepare_lamp_page
                           - script.execute: confirm_click
                         else:
-                          - switch.toggle: erni_lampa
+                          - homeassistant.action:
+                              action: light.toggle
+                              data:
+                                entity_id: light.mlody_lampka_nocna
                           - script.execute: confirm_click
 
     # ------------------------------------------------------
