@@ -296,6 +296,10 @@ output:
       number: GPIO16
     inverted: true
     id: led_blue
+  # Wyjscie dzwieku (RTTTL): patrz sekcja DZWIEK nizej. Zmien pin, jesli buzzer jest gdzie indziej.
+  - platform: ledc
+    pin: GPIO26
+    id: buzzer_out
 
 light:
   - platform: monochromatic
@@ -385,6 +389,14 @@ touchscreen:
             - globals.set:
                 id: screen_was_asleep
                 value: "false"
+  on_release:
+    then:
+      # Tykniecie tylko dla zwyklego stuknięcia (nie przeciągnięcie, nie wybudzenie).
+      - if:
+          condition:
+            lambda: 'return !id(touch_gesture_blocked) && !id(screen_was_asleep);'
+          then:
+            - script.execute: beep_click
   # Śledzenie ruchu palca: on_touch startuje gest, on_update wykrywa
   # przeciągnięcie. Blokada pozostaje aktywna do następnego on_touch,
   # aby kolejność on_release/LVGL on_click nie mogła jej przedwcześnie skasować.
@@ -404,3 +416,83 @@ touchscreen:
               }
             }
           }
+
+# ---------------------------------------------------------
+# DŹWIĘK: krótkie sygnały (RTTTL na PWM), włączane przełącznikiem w HA.
+# UWAGA: pin GPIO26 to typowe wyjście głośnika (przez wzmacniacz) na płytkach
+# CYD. Jeśli podłączasz buzzer/głośnik gdzie indziej, zmień numer pinu poniżej.
+# Wymagany buzzer PASYWNY lub głośnik (aktywny buzzer nie zagra melodii).
+# ---------------------------------------------------------
+rtttl:
+  output: buzzer_out
+  gain: 60%
+
+switch:
+  - platform: template
+    id: sound_switch
+    name: "Dźwięk Jarvis"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+script:
+  # Tyknięcie przy stuknięciu w ekran.
+  - id: beep_click
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
+          then:
+            - rtttl.play: "k:d=32,o=7,b=200:c"
+  # Brama zaczyna się poruszać.
+  - id: beep_gate_move
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
+          then:
+            - rtttl.play: "g:d=16,o=6,b=200:g"
+  # Brama zamknięta (po ruchu).
+  - id: beep_gate_closed
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
+          then:
+            - rtttl.play: "z:d=16,o=6,b=200:c,e,g"
+  # Ostrzeżenie: przeszkoda na fotokomórce.
+  - id: beep_warn
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
+          then:
+            - rtttl.play: "w:d=8,o=6,b=200:a,p,a"
+  # Awaria bramy.
+  - id: beep_alarm
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
+          then:
+            - rtttl.play: "a:d=8,o=6,b=200:c,p,c,p,c"
+  # Otwarcie drzwi.
+  - id: beep_door
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
+          then:
+            - rtttl.play: "d:d=16,o=6,b=200:e,c"
+  # "Znajdź JARVIS": sygnał co sekundę, dopóki nie dotkniesz ZNALEZIONE.
+  - id: beep_find
+    then:
+      - rtttl.play: "f:d=16,o=7,b=200:c,e,c,e"
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(identify_active);'
+          then:
+            - script.execute: beep_find
