@@ -299,12 +299,6 @@ sensor:
               - globals.set:
                   id: brama_position_started_ms
                   value: !lambda 'return (esphome::millis)();'
-              - lvgl.label.update:
-                  id: lbl_brama_position
-                  text: !lambda |-
-                    char buf[24];
-                    snprintf(buf, sizeof(buf), "Pozycja: %.0f%%", x);
-                    return std::string(buf);
               - if:
                   condition:
                     lambda: |-
@@ -368,6 +362,11 @@ binary_sensor:
     entity_id: binary_sensor.wjazd_brama_wjazdowa_fotokomorka_przeszkoda
     on_state:
       then:
+        - if:
+            condition:
+              lambda: 'return x;'
+            then:
+              - script.execute: beep_warn
         - lvgl.obj.update:
             id: lbl_brama_warning
             hidden: !lambda 'return !x && (!id(brama_manual_lock_state).has_state() || id(brama_manual_lock_state).state != "on");'
@@ -435,6 +434,11 @@ binary_sensor:
     on_state:
       then:
         - script.execute: ha_rx_flash
+        - if:
+            condition:
+              lambda: 'return x;'
+            then:
+              - script.execute: beep_door
 
         - if:
             condition:
@@ -486,6 +490,16 @@ text_sensor:
     on_value:
       then:
         - script.execute: prepare_lamp_page
+        - lvgl.label.update:
+            id: lbl_zewn_adresowka_icon
+            text: !lambda |-
+              if (x == "on") return std::string("\U000F06E8");
+              if (x == "off") return std::string("\U000F0336");
+              return std::string("\U000F0E4F");
+            text_color: !lambda |-
+              if (x == "on") return lv_color_hex(0x00FF00);
+              if (x == "off") return lv_color_hex(0x888888);
+              return lv_color_hex(0xFF3333);
     entity_id: light.adresowka
     internal: true
 
@@ -494,6 +508,16 @@ text_sensor:
     on_value:
       then:
         - script.execute: prepare_lamp_page
+        - lvgl.label.update:
+            id: lbl_zewn_wejscie_icon
+            text: !lambda |-
+              if (x == "on") return std::string("\U000F06E8");
+              if (x == "off") return std::string("\U000F0336");
+              return std::string("\U000F0E4F");
+            text_color: !lambda |-
+              if (x == "on") return lv_color_hex(0x00FF00);
+              if (x == "off") return lv_color_hex(0x888888);
+              return lv_color_hex(0xFF3333);
     entity_id: light.wejscie_schodki
     internal: true
 
@@ -503,6 +527,16 @@ text_sensor:
     on_value:
       then:
         - script.execute: prepare_lamp_page
+        - lvgl.label.update:
+            id: lbl_zewn_wjazd_icon
+            text: !lambda |-
+              if (x == "on") return std::string("\U000F06E8");
+              if (x == "off") return std::string("\U000F0336");
+              return std::string("\U000F0E4F");
+            text_color: !lambda |-
+              if (x == "on") return lv_color_hex(0x00FF00);
+              if (x == "off") return lv_color_hex(0x888888);
+              return lv_color_hex(0xFF3333);
     internal: true
 
   - platform: homeassistant
@@ -511,6 +545,16 @@ text_sensor:
     on_value:
       then:
         - script.execute: prepare_lamp_page
+        - lvgl.label.update:
+            id: lbl_zewn_podworko_icon
+            text: !lambda |-
+              if (x == "on") return std::string("\U000F06E8");
+              if (x == "off") return std::string("\U000F0336");
+              return std::string("\U000F0E4F");
+            text_color: !lambda |-
+              if (x == "on") return lv_color_hex(0x00FF00);
+              if (x == "off") return lv_color_hex(0x888888);
+              return lv_color_hex(0xFF3333);
     internal: true
 
   - platform: homeassistant
@@ -764,6 +808,22 @@ text_sensor:
     on_value:
       then:
         - script.execute: ha_rx_flash
+        # Sygnaly dzwiekowe (sound.yaml w hardware.yaml): ruch / zamkniecie / awaria.
+        - if:
+            condition:
+              lambda: 'return x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos || x.find("Furtka") != std::string::npos;'
+            then:
+              - script.execute: beep_gate_move
+        - if:
+            condition:
+              lambda: 'return x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0;'
+            then:
+              - script.execute: beep_gate_closed
+        - if:
+            condition:
+              lambda: 'return x == "Zatrzymanie Awaryjne!";'
+            then:
+              - script.execute: beep_alarm
         # Zapamiętaj ustawienia podświetlenia przed wymuszeniem 100% na cykl bramy.
         - if:
             condition:
