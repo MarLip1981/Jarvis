@@ -1,6 +1,16 @@
 # JARVIS 2.0 — T053i (TEST 053, ESP-IDF) — SPRZĘT I PODSTAWOWE KOMPONENTY
 # Moduł wydzielony mechanicznie z room-switcher-cyd (3).yaml.
 # Test T053i: wyciszenie powtarzalnych logów stanu komponentu light; SRAM1 jako IRAM (test kompilacji).
+#
+# ZMIANY (oszczędzanie RAM):
+# - sram1_as_iram wyłączone: ta opcja oddaje SRAM1 na kod (IRAM) kosztem DRAM,
+#   czyli sterty, której tu brakuje. Jeśli build zgłosi brak miejsca w IRAM
+#   (".iram0.text will not fit"), przywróć ją.
+# - online_image: buffer_size 8192 -> 2048 (bufor pobierania to osobny
+#   ciągły blok sterty),
+# - okładka: ponowienie pobrania po błędzie (np. brak pamięci dla dekodera
+#   zaraz po starcie), maks. 3 próby co 15 s,
+# - logger: xpt2046 na INFO (wpisy "Touchscreen Update" zalewały log).
 
 esphome:
   includes:
@@ -15,7 +25,7 @@ esp32:
     advanced:
       flash_chip: generic
       minimum_chip_revision: "3.1"
-      sram1_as_iram: true
+      # sram1_as_iram: true   # WYŁĄCZONE: zabiera DRAM (stertę), patrz nagłówek
 
 
 logger:
@@ -23,6 +33,15 @@ logger:
     # Statusowe wpisy [S][light] zalewają log przy częstych zmianach RGB LED.
     # WARN wycisza INFO/DEBUG tego komponentu, nie zmienia działania lamp ani loggera globalnego.
     light: WARN
+    # Wpisy "Touchscreen Update" przy każdym dotyku.
+    xpt2046: INFO
+
+# Licznik ponowień pobrania okładki radia (zerowany po udanym pobraniu).
+globals:
+  - id: radio_cover_retries
+    type: int
+    restore_value: false
+    initial_value: "0"
 
 ota:
   platform: esphome
@@ -61,7 +80,7 @@ image:
     type: RGB565
     resize: 120x120
     update_interval: never
-    buffer_size: 8192
+    buffer_size: 2048
     # ESPHome 2026.11: JPEG jest dekodowany w trakcie pobierania.
     # Nowe zdarzenia pozwalaja odroznic brak odpowiedzi serwera od bledu dekodera.
     on_download_started:
@@ -95,6 +114,9 @@ image:
                      static_cast<unsigned>(free_heap),
                      static_cast<unsigned>(min_free_heap),
                      static_cast<unsigned>(largest_block));
+        - globals.set:
+            id: radio_cover_retries
+            value: "0"
         - logger.log:
             level: INFO
             format: "JARVIS RADIO: okladka pobrana i zdekodowana poprawnie"
@@ -107,6 +129,20 @@ image:
             format: "JARVIS RADIO: blad pobierania lub dekodowania okladki"
         - lvgl.widget.show: obj_radio_cover_placeholder
         - lvgl.widget.hide: img_radio_cover_widget
+        # Ponowienie (np. gdy dekoder nie dostal pamieci zaraz po starcie,
+        # kiedy HA wysyla jednoczesnie stany wszystkich encji).
+        - if:
+            condition:
+              lambda: 'return id(radio_cover_retries) < 3;'
+            then:
+              - globals.set:
+                  id: radio_cover_retries
+                  value: !lambda 'return id(radio_cover_retries) + 1;'
+              - logger.log:
+                  level: INFO
+                  format: "JARVIS RADIO: ponowna proba pobrania okladki za 15 s"
+              - delay: 15s
+              - component.update: img_radio_cover
 font:
   # Jedno zrodlo Montserrat Regular (Latin + Latin Extended); wszystkie rozmiary korzystaja
   # z tego samego pliku TTF, aby polskie glify mialy identyczny kroj i metryki.
