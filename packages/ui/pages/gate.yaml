@@ -1,6 +1,13 @@
 # JARVIS 2.0 — PODGLAD BRAMY
 # Stan i konfiguracja pochodza z integracji BFT w Home Assistant.
 # Skrzydlo jest rysowane i animowane lokalnie przez ESP32.
+#
+# WERSJA ODCHUDZONA (RAM): ten sam ksztalt sceny, ale mniej obiektow LVGL:
+# - skrzydlo: 7 szczebli zamiast 16, 4 linie zamiast 6,
+# - ogrodzenie: 3 przesla po kazdej stronie zamiast 4,
+# - slupki bez gornych linii, naped z 3 elementami zamiast 7,
+# - usuniete ukryte etykiety lbl_brama_position, lbl_brama_gate_event,
+#   lbl_brama_wicket_event (nigdy nie byly pokazywane).
 
 lvgl:
   pages:
@@ -36,10 +43,10 @@ lvgl:
             scrollable: false
             scrollbar_mode: "OFF"
             widgets:
-              # Przesla ogrodzenia po obu stronach wjazdu.
+              # Przesla ogrodzenia po obu stronach wjazdu (3 + 3).
               - obj:
                   x: 3
-                  y: 25
+                  y: 27
                   width: 16
                   height: 6
                   bg_color: 0x637983
@@ -48,7 +55,7 @@ lvgl:
                   radius: 0
               - obj:
                   x: 3
-                  y: 34
+                  y: 40
                   width: 16
                   height: 6
                   bg_color: 0x637983
@@ -57,16 +64,7 @@ lvgl:
                   radius: 0
               - obj:
                   x: 3
-                  y: 43
-                  width: 16
-                  height: 6
-                  bg_color: 0x637983
-                  border_width: 1
-                  border_color: 0x344953
-                  radius: 0
-              - obj:
-                  x: 3
-                  y: 52
+                  y: 53
                   width: 16
                   height: 6
                   bg_color: 0x637983
@@ -75,7 +73,7 @@ lvgl:
                   radius: 0
               - obj:
                   x: 161
-                  y: 25
+                  y: 27
                   width: 52
                   height: 6
                   bg_color: 0x637983
@@ -84,7 +82,7 @@ lvgl:
                   radius: 0
               - obj:
                   x: 161
-                  y: 34
+                  y: 40
                   width: 52
                   height: 6
                   bg_color: 0x637983
@@ -93,16 +91,7 @@ lvgl:
                   radius: 0
               - obj:
                   x: 161
-                  y: 43
-                  width: 52
-                  height: 6
-                  bg_color: 0x637983
-                  border_width: 1
-                  border_color: 0x344953
-                  radius: 0
-              - obj:
-                  x: 161
-                  y: 52
+                  y: 53
                   width: 52
                   height: 6
                   bg_color: 0x637983
@@ -140,73 +129,33 @@ lvgl:
                         line_color: 0x8FA2AA
                         line_rounded: false
                     - line:
-                        points: [[3, 39], [120, 39]]
+                        points: [[3, 41], [120, 41]]
                         line_width: 3
                         line_color: 0x344953
                         line_rounded: false
-                    - line:
-                        points: [[3, 43], [120, 43]]
-                        line_width: 2
-                        line_color: 0x526872
-                        line_rounded: false
+                    # 7 szczebli (rozstaw ok. 18 px zamiast 8 px).
                     - obj:
-                        x: 3
-                        y: 4
-                        width: 5
+                        x: 5
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
                         border_color: 0x425760
                         radius: 0
                     - obj:
-                        x: 11
-                        y: 4
-                        width: 5
+                        x: 23
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
                         border_color: 0x425760
                         radius: 0
                     - obj:
-                        x: 19
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 27
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 35
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 43
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 51
-                        y: 4
-                        width: 5
+                        x: 41
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
@@ -214,85 +163,41 @@ lvgl:
                         radius: 0
                     - obj:
                         x: 59
-                        y: 4
-                        width: 5
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
                         border_color: 0x425760
                         radius: 0
                     - obj:
-                        x: 67
-                        y: 4
-                        width: 5
+                        x: 77
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
                         border_color: 0x425760
                         radius: 0
                     - obj:
-                        x: 75
-                        y: 4
-                        width: 5
+                        x: 95
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
                         border_color: 0x425760
                         radius: 0
                     - obj:
-                        x: 83
-                        y: 4
-                        width: 5
+                        x: 113
+                        y: 5
+                        width: 7
                         height: 34
                         bg_color: 0x8FA2AA
                         border_width: 1
                         border_color: 0x425760
                         radius: 0
-                    - obj:
-                        x: 91
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 99
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 107
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 115
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
-                    - obj:
-                        x: 121
-                        y: 4
-                        width: 5
-                        height: 34
-                        bg_color: 0x8FA2AA
-                        border_width: 1
-                        border_color: 0x425760
-                        radius: 0
+                    # Ukośne wzmocnienie (2 linie zamiast 3).
                     - line:
                         points: [[123, 1], [164, 32]]
                         line_width: 2
@@ -301,11 +206,6 @@ lvgl:
                     - line:
                         points: [[127, 5], [158, 32]]
                         line_width: 2
-                        line_color: 0x91A3AB
-                        line_rounded: false
-                    - line:
-                        points: [[127, 16], [148, 32]]
-                        line_width: 1
                         line_color: 0x91A3AB
                         line_rounded: false
               # Metalowe slupki – proporcje jak na karcie Home Assistant.
@@ -319,11 +219,6 @@ lvgl:
                   border_width: 1
                   border_color: 0x637983
                   radius: 1
-              - line:
-                  points: [[17, 16], [29, 16]]
-                  line_width: 2
-                  line_color: 0xD0D8DB
-                  line_rounded: false
               - obj:
                   id: gate_pillar_right
                   x: 150
@@ -334,11 +229,6 @@ lvgl:
                   border_width: 1
                   border_color: 0x637983
                   radius: 1
-              - line:
-                  points: [[149, 16], [161, 16]]
-                  line_width: 2
-                  line_color: 0xD0D8DB
-                  line_rounded: false
               # Obudowa lampy i jej sygnalizator.
               - obj:
                   x: 150
@@ -363,7 +253,7 @@ lvgl:
                   shadow_color: 0xFFAA00
                   shadow_opa: 0%
               # Napęd BFT DEIMOS ULTRA — pierwszy plan, po prawej stronie słupka.
-              # Granatowa obudowa, srebrna podstawa i czerwony panel; bez napisów.
+              # Uproszczony: granatowa obudowa, srebrna podstawa i czerwony panel.
               - obj:
                   x: 164
                   y: 39
@@ -377,22 +267,6 @@ lvgl:
                   scrollable: false
                   scrollbar_mode: "OFF"
                   widgets:
-                    - obj:
-                        x: 2
-                        y: 2
-                        width: 23
-                        height: 22
-                        bg_color: 0x1B3554
-                        border_width: 1
-                        border_color: 0x304B69
-                        radius: 3
-                        scrollable: false
-                        scrollbar_mode: "OFF"
-                    - line:
-                        points: [[4, 4], [23, 4]]
-                        line_width: 1
-                        line_color: 0x526B86
-                        line_rounded: false
                     - obj:
                         x: 1
                         y: 25
@@ -412,27 +286,6 @@ lvgl:
                         bg_color: 0xB8202B
                         border_width: 1
                         border_color: 0xE15A60
-                        radius: 1
-                        scrollable: false
-                        scrollbar_mode: "OFF"
-                    - obj:
-                        x: 13
-                        y: 21
-                        width: 4
-                        height: 4
-                        bg_color: 0xB9C0C3
-                        border_width: 1
-                        border_color: 0x5E6C72
-                        radius: 2
-                        scrollable: false
-                        scrollbar_mode: "OFF"
-                    - obj:
-                        x: 9
-                        y: 5
-                        width: 7
-                        height: 4
-                        bg_color: 0xC52A35
-                        border_width: 0
                         radius: 1
                         scrollable: false
                         scrollbar_mode: "OFF"
@@ -472,14 +325,6 @@ lvgl:
             text_font: font_ui_18
             text_color: 0x888888
             recolor: true
-        - label:
-            id: lbl_brama_position
-            text: "Pozycja: --%"
-            align: TOP_MID
-            y: 228
-            text_font: font_ui_12
-            text_color: 0x00AEEF
-            hidden: true
         - label:
             id: lbl_brama_lock_caption
             text: "Blokada zamknięcia"
@@ -630,19 +475,3 @@ lvgl:
                         variables:
                           target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
                     - script.execute: confirm_click
-        - label:
-            id: lbl_brama_gate_event
-            text: "Brama: brak danych"
-            align: TOP_MID
-            y: 260
-            text_font: font_ui_12
-            text_color: 0xAAB2B7
-            hidden: true
-        - label:
-            id: lbl_brama_wicket_event
-            text: "Furtka: brak danych"
-            align: TOP_MID
-            y: 273
-            text_font: font_ui_12
-            text_color: 0xAAB2B7
-            hidden: true
