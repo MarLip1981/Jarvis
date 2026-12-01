@@ -8,7 +8,9 @@
 #   4x na sekundę (log + publikacja stanu do HA przez API),
 # - elementy strony bramy (gate_beacon, lbl_brama_warning, gate_leaf) są
 #   odświeżane tylko gdy strona bramy jest aktywna (brama_page_active),
-# - kopie std::string stanu bramy zastąpione referencją.
+# - kopie std::string stanu bramy zastąpione referencją,
+# - w stanie spoczynku dioda nie jest ruszana (brama_led_busy), dzięki czemu
+#   sekwencja startowa R/G/B i inne efekty diody nie są przerywane.
 
 interval:
   # Lokalna animacja: pozycja z HA jest celem, a ESP32 gladko przesuwa skrzydlo.
@@ -58,13 +60,18 @@ interval:
                   return (((esphome::millis)() / 350) % 2) == 0
                     ? lv_color_hex(0xFF3333) : lv_color_hex(0x8B0000);
       # Fizyczna dioda RGB: sygnalizacja cyklu bramy.
-      # Kazda akcja tylko przy faktycznej zmianie koloru/stanu diody
-      # (inaczej co 250 ms powstaje zbedna publikacja stanu: log + API do HA).
+      # Dioda jest ruszana TYLKO gdy brama jest w ruchu/otwarta/miga po zamknieciu
+      # oraz raz po zakonczeniu tych stanow (brama_led_busy). W stanie spoczynku
+      # interval nie dotyka diody, wiec nie przerywa sekwencji startowej RGB,
+      # potwierdzenia klikniecia (confirm_click), "Znajdz JARVIS" ani easter egga.
       - if:
           condition:
             lambda: 'return id(brama_ha_status).has_state() && (id(brama_ha_status).state.find("Otwieranie") != std::string::npos || id(brama_ha_status).state.find("Furtka") != std::string::npos);'
           then:
             # Otwieranie / furtka: pomaranczowy staly.
+            - globals.set:
+                id: brama_led_busy
+                value: "true"
             - if:
                 condition:
                   lambda: |-
@@ -84,6 +91,9 @@ interval:
                   lambda: 'return id(brama_ha_status).has_state() && id(brama_ha_status).state == "Otwarta";'
                 then:
                   # Otwarta: czerwony staly.
+                  - globals.set:
+                      id: brama_led_busy
+                      value: "true"
                   - if:
                       condition:
                         lambda: |-
@@ -103,6 +113,9 @@ interval:
                         lambda: 'return id(brama_ha_status).has_state() && id(brama_ha_status).state.find("Zamykanie") != std::string::npos;'
                       then:
                         # Zamykanie: pomaranczowy miga.
+                        - globals.set:
+                            id: brama_led_busy
+                            value: "true"
                         - if:
                             condition:
                               lambda: 'return (((esphome::millis)() / 500) % 2) == 0;'
@@ -134,6 +147,9 @@ interval:
                               lambda: 'return id(brama_closed_flash_ms) > 0 && ((esphome::millis)() - id(brama_closed_flash_ms)) < 650;'
                             then:
                               # Chwilowy zielony blysk po zamknieciu.
+                              - globals.set:
+                                  id: brama_led_busy
+                                  value: "true"
                               - if:
                                   condition:
                                     lambda: |-
@@ -148,14 +164,22 @@ interval:
                                         brightness: 100%
                                         transition_length: 0s
                             else:
-                              # Stan spoczynkowy: dioda wylaczona (tylko jesli swieci).
+                              # Stan spoczynkowy: wylacz diode JEDNORAZOWO po stanie bramy
+                              # (potem nie ruszamy jej, zeby nie przerywac innych efektow).
                               - if:
                                   condition:
-                                    lambda: 'return id(status_led).current_values.is_on();'
+                                    lambda: 'return id(brama_led_busy);'
                                   then:
-                                    - light.turn_off:
-                                        id: status_led
-                                        transition_length: 0s
+                                    - if:
+                                        condition:
+                                          lambda: 'return id(status_led).current_values.is_on();'
+                                        then:
+                                          - light.turn_off:
+                                              id: status_led
+                                              transition_length: 0s
+                                    - globals.set:
+                                        id: brama_led_busy
+                                        value: "false"
   - interval: 20ms
     then:
       - lambda: |-
