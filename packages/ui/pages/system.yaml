@@ -1,6 +1,13 @@
 # JARVIS 2.0 — STRONY SYSTEMOWE: BOOT, TEST, DIAGNOSTYKA, IRON MAN, IDENTYFIKACJA
 # Moduł wydzielony mechanicznie z room-switcher-cyd (3).yaml.
 # Na tym etapie zachowujemy istniejącą logikę i identyfikatory.
+#
+# ZMIANY:
+# - DIAGNOSTYKA: usuniete 12 kropkowanych etykiet-linii (po 72 znaki kazda) i
+#   tla etykiet, ktore je maskowaly -> mniej obiektow LVGL i mniej RAM.
+#   Nazwy pozycji i wyniki bez zmian (te same id).
+# - Buzzer: zamiast stalego "BRAK" test zagra krotki akord i pokaze OK;
+#   gdy "Dzwiek Jarvis" jest wylaczony w HA, pokaze WYLACZONY.
 
 lvgl:
   pages:
@@ -114,10 +121,22 @@ lvgl:
             text: "OK"
             text_color: 0x00FF00
         - delay: 150ms
-        - lvgl.label.update:
-            id: lbl_diag_buzzer_status
-            text: "BRAK"
-            text_color: 0x666666
+        # Test buzzera: krotki akord (gra niezaleznie od 20-sekundowej ciszy po
+        # starcie), a gdy dzwiek jest wylaczony w HA - tylko informacja.
+        - if:
+            condition:
+              lambda: 'return id(sound_switch).state;'
+            then:
+              - rtttl.play: "t:d=16,o=6,b=200:c,e,g"
+              - lvgl.label.update:
+                  id: lbl_diag_buzzer_status
+                  text: "OK"
+                  text_color: 0x00FF00
+            else:
+              - lvgl.label.update:
+                  id: lbl_diag_buzzer_status
+                  text: "WYŁĄCZONY"
+                  text_color: 0xFFAA00
         - delay: 250ms
         # --- Sekcja sieciowa: wymaga czasu na polaczenie ---
         - lvgl.label.update:
@@ -195,18 +214,9 @@ lvgl:
 
         # --- CPU ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 45
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "CPU"
             x: 15
             y: 45
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -215,25 +225,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 45
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Temperatura CPU ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 67
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Temperatura CPU"
             x: 15
             y: 67
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -242,25 +241,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 67
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- RAM ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 89
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "RAM"
             x: 15
             y: 89
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -269,25 +257,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 89
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Ekran ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 111
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Ekran"
             x: 15
             y: 111
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -296,25 +273,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 111
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- LED RGB ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 133
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "LED RGB"
             x: 15
             y: 133
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -323,25 +289,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 133
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Buzzer ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 155
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Buzzer"
             x: 15
             y: 155
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -350,25 +305,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 155
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Połączenie Wi-Fi ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 177
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Połączenie Wi-Fi"
             x: 15
             y: 177
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -377,25 +321,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 177
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Sygnał Wi-Fi ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 199
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Sygnał Wi-Fi"
             x: 15
             y: 199
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -404,25 +337,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 199
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- WiFi IP ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 221
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Adres IP Wi-Fi"
             x: 15
             y: 221
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -431,25 +353,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 221
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Synchronizacja czasu ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 243
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Synchronizacja czasu"
             x: 15
             y: 243
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -458,25 +369,14 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 243
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
         # --- Home Assistant ---
         - label:
-            text: "........................................................................"
-            x: 15
-            y: 265
-            width: 210
-            text_font: font_ui_14
-            text_color: 0x333333
-        - label:
             text: "Home Assistant"
             x: 15
             y: 265
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0xCCCCCC
         - label:
@@ -485,8 +385,6 @@ lvgl:
             align: TOP_RIGHT
             x: -15
             y: 265
-            bg_color: 0x000000
-            bg_opa: COVER
             text_font: font_ui_14
             text_color: 0x666666
 
