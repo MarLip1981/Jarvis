@@ -42,6 +42,11 @@ globals:
     type: int
     restore_value: false
     initial_value: "0"
+  # Czy interval bramy (runtime.yaml) aktualnie steruje dioda statusu.
+  - id: brama_led_busy
+    type: bool
+    restore_value: false
+    initial_value: "false"
 
 ota:
   platform: esphome
