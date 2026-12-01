@@ -51,6 +51,8 @@ lvgl:
             red: 1.0
             green: 0.0
             blue: 0.0
+            brightness: 100%
+            transition_length: 0s
         - delay: 800ms
         - lvgl.page.update:
             id: page_flash
@@ -60,6 +62,8 @@ lvgl:
             red: 0.0
             green: 1.0
             blue: 0.0
+            brightness: 100%
+            transition_length: 0s
         - delay: 800ms
         - lvgl.page.update:
             id: page_flash
@@ -69,11 +73,15 @@ lvgl:
             red: 0.0
             green: 0.0
             blue: 1.0
+            brightness: 100%
+            transition_length: 0s
         - delay: 800ms
         - lvgl.page.update:
             id: page_flash
             bg_color: 0x000000
-        - light.turn_off: status_led
+        - light.turn_off:
+            id: status_led
+            transition_length: 0s
         - lvgl.page.show:
             id: page_diag
             animation: NONE
