@@ -852,9 +852,11 @@ text_sensor:
             condition:
               lambda: 'return x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0;'
             then:
+              # Blysk po zamknieciu dopiero po starcie (pierwsze 15 s ignorujemy,
+              # zeby nie psul sekwencji startowej R/G/B).
               - globals.set:
                   id: brama_closed_flash_ms
-                  value: !lambda 'return (esphome::millis)();'
+                  value: !lambda 'return (esphome::millis)() > 15000 ? (esphome::millis)() : 0;'
         # Ruch wykryty bezposrednio z HA: karta bramy ma sie otworzyc
         # niezaleznie od tego, skad przyszlo polecenie (pilot, HA lub Jarvis).
         - if:
