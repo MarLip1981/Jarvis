@@ -4,6 +4,7 @@
 # ZMIANA: przy kazdym przycisku ikonka stanu lampy (jak w salonie):
 # zielona zarowka = swieci, szara = wylaczona, czerwona = niedostepna.
 # Ikonki odswieza entities.yaml z tekstow state_*_raw (zdarzeniowo).
+# Tekst przesuniety o 14 px w prawo (x: 14), zeby nie dotykal ikonki.
 
 lvgl:
   pages:
@@ -55,6 +56,7 @@ lvgl:
               - label:
                   text: "ADRESÓWKA"
                   align: CENTER
+                  x: 14
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
             on_click:
@@ -94,6 +96,7 @@ lvgl:
               - label:
                   text: "WEJŚCIE / SCHODKI"
                   align: CENTER
+                  x: 14
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
             on_click:
@@ -133,6 +136,7 @@ lvgl:
               - label:
                   text: "WJAZD"
                   align: CENTER
+                  x: 14
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
             on_click:
@@ -172,6 +176,7 @@ lvgl:
               - label:
                   text: "PODWÓRKO"
                   align: CENTER
+                  x: 14
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
             on_click:
