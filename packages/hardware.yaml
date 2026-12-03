@@ -456,14 +456,6 @@ script:
             lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
           then:
             - rtttl.play: "g:d=16,o=6,b=200:g"
-  # Brama rozpoczyna otwieranie po stanie zamkniętym.
-  - id: beep_gate_open
-    then:
-      - if:
-          condition:
-            lambda: 'return id(sound_switch).state && (esphome::millis)() > 20000;'
-          then:
-            - rtttl.play: "o:d=16,o=6,b=200:g,b"
   # Brama zamknięta (po ruchu).
   - id: beep_gate_closed
     then:
