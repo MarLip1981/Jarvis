@@ -310,18 +310,11 @@ lvgl:
                   text_color: 0xFFCC00
                   hidden: true
         - label:
-            id: lbl_brama_status_caption
-            text: "Status"
-            x: 12
-            y: 151
-            text_font: font_ui_12
-            text_color: 0xFFFFFF
-        - label:
             id: lbl_brama_status_value
             text: "oczekiwanie na HA"
-            x: 61
-            y: 148
-            width: 167
+            x: 0
+            y: 144
+            width: 240
             text_align: CENTER
             text_font: font_ui_18
             text_color: 0x888888
@@ -330,44 +323,53 @@ lvgl:
             id: lbl_brama_lock_caption
             text: "Blokada zamknięcia"
             x: 12
-            y: 178
-            width: 216
+            y: 170
+            width: 130
             text_align: LEFT
             text_font: font_ui_12
             text_color: 0xFFFFFF
         - label:
             id: lbl_brama_lock_state
             text: "--"
-            align: TOP_MID
-            y: 192
-            width: 240
+            x: 142
+            y: 168
+            width: 86
             text_align: CENTER
             text_font: font_ui_14
+            text_color: 0x888888
+        - label:
+            id: lbl_brama_pillar_lock_caption
+            text: "Blokada przycisku słupka"
+            x: 12
+            y: 193
+            width: 136
+            text_align: LEFT
+            text_font: font_ui_12
+            text_color: 0xFFFFFF
+        - label:
+            id: lbl_brama_pillar_lock_state
+            text: "Wyłączona"
+            x: 148
+            y: 191
+            width: 80
+            text_align: CENTER
+            text_font: font_ui_12
             text_color: 0x888888
         - label:
             id: lbl_brama_lighting_caption
             text: "Oświetlenie wjazdu"
             x: 12
-            y: 213
-            width: 216
+            y: 216
+            width: 136
             text_align: LEFT
             text_font: font_ui_12
             text_color: 0xFFFFFF
         - label:
             id: lbl_brama_lighting_state
-            text: "--"
-            align: TOP_MID
-            y: 228
-            width: 240
-            text_align: CENTER
-            text_font: font_ui_14
-            text_color: 0x888888
-        - label:
-            id: lbl_brama_pillar_lock_state
-            text: "Blokada słupka: --"
-            align: TOP_MID
-            y: 251
-            width: 240
+            text: "Wyłączone"
+            x: 148
+            y: 214
+            width: 80
             text_align: CENTER
             text_font: font_ui_12
             text_color: 0x888888
@@ -375,7 +377,7 @@ lvgl:
         - button:
             id: btn_brama_karta_main
             x: 12
-            y: 280
+            y: 238
             width: 104
             height: 36
             pad_all: 0
@@ -425,7 +427,7 @@ lvgl:
             id: btn_brama_karta_pedestrian
             hidden: true
             x: 124
-            y: 280
+            y: 238
             width: 104
             height: 36
             pad_all: 0
@@ -477,6 +479,70 @@ lvgl:
               - if:
                   condition:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 600 && !id(brama_pedestrian_enabled).state && id(brama_lighting_enabled).has_state() && id(brama_lighting_enabled).state == "true" && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
+                  then:
+                    - homeassistant.action:
+                        action: switch.toggle
+                        data_template:
+                          entity_id: "{{ target_switch }}"
+                        variables:
+                          target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
+                    - script.execute: confirm_click
+        - button:
+            id: btn_brama_pillar_lock
+            x: 12
+            y: 280
+            width: 104
+            height: 36
+            pad_all: 0
+            bg_color: 0x18232B
+            border_width: 1
+            border_color: 0x45515C
+            radius: 5
+            shadow_width: 0
+            widgets:
+              - label:
+                  id: lbl_brama_pillar_lock_button
+                  text: "BLOKADA"
+                  align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+            on_click:
+              - if:
+                  condition:
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
+                  then:
+                    - homeassistant.action:
+                        action: switch.toggle
+                        data_template:
+                          entity_id: "{{ target_switch }}"
+                        variables:
+                          target_switch: !lambda 'return id(brama_pillar_lock_entity).state;'
+                    - script.execute: confirm_click
+        - button:
+            id: btn_brama_entrance_lighting
+            x: 124
+            y: 280
+            width: 104
+            height: 36
+            pad_all: 0
+            bg_color: 0x18232B
+            border_width: 1
+            border_color: 0x45515C
+            radius: 5
+            shadow_width: 0
+            widgets:
+              - label:
+                  id: lbl_brama_entrance_lighting_button
+                  text: "OŚWIETLENIE"
+                  align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+            on_click:
+              - if:
+                  condition:
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
                   then:
                     - homeassistant.action:
                         action: switch.toggle
