@@ -1001,9 +1001,9 @@ text_sensor:
         - lvgl.label.update:
             id: lbl_brama_pillar_lock_state
             text: !lambda |-
-              if (x == "on") return std::string("Blokada słupka: WŁĄCZONA");
-              if (x == "off") return std::string("Blokada słupka: wyłączona");
-              return std::string("Blokada słupka: brak danych");
+              if (x == "on") return std::string("Włączona");
+              if (x == "off") return std::string("Wyłączona");
+              return std::string("--");
             text_color: !lambda |-
               return x == "on" ? lv_color_hex(0xFF2020) : x == "off"
                 ? lv_color_hex(0x00FF00) : lv_color_hex(0x888888);
@@ -1012,6 +1012,9 @@ text_sensor:
             bg_color: !lambda |-
               return x == "on" ? lv_color_hex(0xFF0000) : x == "off"
                 ? lv_color_hex(0x00FF00) : lv_color_hex(0x89939A);
+        - lvgl.obj.update:
+            id: gate_lighting_glow
+            shadow_opa: !lambda 'return x == "on" ? 100% : 0%;
   - platform: homeassistant
     id: brama_entrance_lighting_entity
     entity_id: sensor.brama_przesuwna_bft_jarvis
@@ -1025,8 +1028,8 @@ text_sensor:
         - lvgl.label.update:
             id: lbl_brama_lighting_state
             text: !lambda |-
-              if (x == "on") return std::string("WŁĄCZONE");
-              if (x == "off") return std::string("WYŁĄCZONE");
+              if (x == "on") return std::string("Włączone");
+              if (x == "off") return std::string("Wyłączone");
               return std::string("--");
             text_color: !lambda |-
               return x == "on" ? lv_color_hex(0x00FF00) : x == "off" ? lv_color_hex(0xFF2020) : lv_color_hex(0x888888);
