@@ -29,24 +29,6 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: "0"
-  # Pierwszy odczyt tylko ustala stan bazowy; dźwięk dopiero przy zamknięte -> otwarte.
-  - id: door_state_known
-    type: bool
-    restore_value: false
-    initial_value: "false"
-  - id: door_was_open
-    type: bool
-    restore_value: false
-    initial_value: "false"
-  # Poprzedni stan bramy do wykrycia przejścia zamknięta -> ruch/otwarcie.
-  - id: brama_status_known
-    type: bool
-    restore_value: false
-    initial_value: "false"
-  - id: brama_was_closed
-    type: bool
-    restore_value: false
-    initial_value: "false"
   - id: brama_page_active
     type: bool
     restore_value: false
