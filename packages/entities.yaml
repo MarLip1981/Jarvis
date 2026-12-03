@@ -813,9 +813,11 @@ text_sensor:
         - if:
             condition:
               lambda: |-
-                const bool closed_now = x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0;
+                const bool opening = x.find("Otwieranie") != std::string::npos ||
+                                     x.find("Otwarta") != std::string::npos ||
+                                     x.find("Furtka") != std::string::npos;
                 const bool valid = x != "unknown" && x != "unavailable" && !x.empty();
-                return id(brama_status_known) && id(brama_was_closed) && valid && !closed_now;
+                return id(brama_status_known) && id(brama_was_closed) && valid && opening;
             then:
               - script.execute: beep_gate_open
         - globals.set:
