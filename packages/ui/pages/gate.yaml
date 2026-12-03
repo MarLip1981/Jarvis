@@ -223,7 +223,7 @@ lvgl:
               - obj:
                   id: gate_pillar_lock_dot
                   x: 18
-                  y: 18
+                  y: 21
                   width: 10
                   height: 10
                   bg_color: 0x89939A
@@ -343,7 +343,7 @@ lvgl:
             id: lbl_brama_status_value
             text: "oczekiwanie na HA"
             x: 0
-            y: 137
+            y: 130
             width: 240
             text_align: CENTER
             text_font: font_ui_18
@@ -353,17 +353,17 @@ lvgl:
             id: lbl_brama_lock_caption
             text: "Blokada zamknięcia"
             x: 12
-            y: 170
-            width: 130
+            y: 159
+            width: 138
             text_align: LEFT
             text_font: font_ui_12
             text_color: 0xFFFFFF
         - label:
             id: lbl_brama_lock_state
             text: "--"
-            x: 142
-            y: 168
-            width: 86
+            x: 150
+            y: 159
+            width: 78
             text_align: CENTER
             text_font: font_ui_12
             text_color: 0x888888
@@ -371,17 +371,17 @@ lvgl:
             id: lbl_brama_pillar_lock_caption
             text: "Blokada przycisku słupka"
             x: 12
-            y: 193
-            width: 136
+            y: 184
+            width: 138
             text_align: LEFT
             text_font: font_ui_12
             text_color: 0xFFFFFF
         - label:
             id: lbl_brama_pillar_lock_state
             text: "Wyłączona"
-            x: 148
-            y: 191
-            width: 80
+            x: 150
+            y: 184
+            width: 78
             text_align: CENTER
             text_font: font_ui_12
             text_color: 0x888888
@@ -389,17 +389,17 @@ lvgl:
             id: lbl_brama_lighting_caption
             text: "Oświetlenie wjazdu"
             x: 12
-            y: 216
-            width: 136
+            y: 209
+            width: 138
             text_align: LEFT
             text_font: font_ui_12
             text_color: 0xFFFFFF
         - label:
             id: lbl_brama_lighting_state
             text: "Wyłączone"
-            x: 148
-            y: 214
-            width: 80
+            x: 150
+            y: 209
+            width: 78
             text_align: CENTER
             text_font: font_ui_12
             text_color: 0x888888
