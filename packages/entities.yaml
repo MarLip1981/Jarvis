@@ -352,7 +352,16 @@ binary_sensor:
             hidden: !lambda 'return !x;'
         - lvgl.obj.update:
             id: btn_brama_karta_pedestrian
-            hidden: !lambda 'return !x;'
+            hidden: !lambda |-
+              const bool opened = id(brama_ha_status).has_state() &&
+                                  id(brama_ha_status).state.find("Otwarta") != std::string::npos;
+              return !x || opened;
+        - lvgl.obj.update:
+            id: btn_brama_karta_main
+            width: !lambda |-
+              const bool opened = id(brama_ha_status).has_state() &&
+                                  id(brama_ha_status).state.find("Otwarta") != std::string::npos;
+              return !x || opened ? 216 : 104;
   - platform: homeassistant
     id: brama_photocell
     entity_id: binary_sensor.wjazd_brama_wjazdowa_fotokomorka_przeszkoda
