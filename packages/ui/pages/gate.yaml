@@ -222,13 +222,14 @@ lvgl:
               # Wskaznik programowej blokady przycisku na slupku.
               - obj:
                   id: gate_pillar_lock_dot
-                  x: 20
-                  y: 20
-                  width: 6
-                  height: 6
+                  x: 18
+                  y: 18
+                  width: 10
+                  height: 10
                   bg_color: 0x89939A
-                  border_width: 0
-                  radius: 3
+                  border_width: 1
+                  border_color: 0xFFFFFF
+                  radius: 5
               - obj:
                   id: gate_pillar_right
                   x: 150
@@ -309,27 +310,17 @@ lvgl:
                   text_color: 0xFFCC00
                   hidden: true
         - label:
-            id: lbl_brama_warning
-            text: "BLOKADA ZAMKNIĘCIA"
-            align: TOP_MID
-            y: 147
-            width: 240
-            text_align: CENTER
-            text_font: font_ui_14
-            text_color: 0xFF3333
-            hidden: true
-        - label:
             id: lbl_brama_status_caption
             text: "Status"
             x: 12
-            y: 174
+            y: 151
             text_font: font_ui_12
             text_color: 0xFFFFFF
         - label:
             id: lbl_brama_status_value
             text: "oczekiwanie na HA"
             x: 61
-            y: 168
+            y: 148
             width: 167
             text_align: CENTER
             text_font: font_ui_18
@@ -339,7 +330,7 @@ lvgl:
             id: lbl_brama_lock_caption
             text: "Blokada zamknięcia"
             x: 12
-            y: 198
+            y: 178
             width: 216
             text_align: LEFT
             text_font: font_ui_12
@@ -348,7 +339,7 @@ lvgl:
             id: lbl_brama_lock_state
             text: "--"
             align: TOP_MID
-            y: 213
+            y: 192
             width: 240
             text_align: CENTER
             text_font: font_ui_14
@@ -357,7 +348,7 @@ lvgl:
             id: lbl_brama_lighting_caption
             text: "Oświetlenie wjazdu"
             x: 12
-            y: 234
+            y: 213
             width: 216
             text_align: LEFT
             text_font: font_ui_12
@@ -366,7 +357,7 @@ lvgl:
             id: lbl_brama_lighting_state
             text: "--"
             align: TOP_MID
-            y: 249
+            y: 228
             width: 240
             text_align: CENTER
             text_font: font_ui_14
@@ -375,7 +366,7 @@ lvgl:
             id: lbl_brama_pillar_lock_state
             text: "Blokada słupka: --"
             align: TOP_MID
-            y: 260
+            y: 251
             width: 240
             text_align: CENTER
             text_font: font_ui_12
