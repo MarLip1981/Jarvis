@@ -428,18 +428,12 @@ binary_sensor:
     on_state:
       then:
         - script.execute: ha_rx_flash
-        # Pierwszy odczyt po starcie jest bazą, nie zdarzeniem otwarcia.
         - if:
             condition:
-              lambda: 'return id(door_state_known) && !id(door_was_open) && x;'
+              lambda: 'return x;'
             then:
               - script.execute: beep_door
-        - globals.set:
-            id: door_state_known
-            value: "true"
-        - globals.set:
-            id: door_was_open
-            value: !lambda 'return x;'
+
         - if:
             condition:
               lambda: 'return x;'
@@ -808,25 +802,7 @@ text_sensor:
     on_value:
       then:
         - script.execute: ha_rx_flash
-        # Pierwszy odczyt ustala bazę. Osobny sygnał tylko przy przejściu
-        # ze stanu zamkniętego do ruchu/otwarcia, bez dźwięku po restarcie.
-        - if:
-            condition:
-              lambda: |-
-                const bool opening = x.find("Otwieranie") != std::string::npos ||
-                                     x.find("Otwarta") != std::string::npos ||
-                                     x.find("Furtka") != std::string::npos;
-                const bool valid = x != "unknown" && x != "unavailable" && !x.empty();
-                return id(brama_status_known) && id(brama_was_closed) && valid && opening;
-            then:
-              - script.execute: beep_gate_open
-        - globals.set:
-            id: brama_status_known
-            value: "true"
-        - globals.set:
-            id: brama_was_closed
-            value: !lambda 'return x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0;'
-        # Dotychczasowy sygnał ruchu pozostaje bez zmian.
+        # Sygnaly dzwiekowe (sound.yaml w hardware.yaml): ruch / zamkniecie / awaria.
         - if:
             condition:
               lambda: 'return x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos || x.find("Furtka") != std::string::npos;'
