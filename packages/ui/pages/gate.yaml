@@ -528,7 +528,7 @@ lvgl:
             id: btn_brama_karta_pedestrian
             hidden: true
             x: 124
-            y: 238
+            y: 278
             width: 104
             height: 36
             pad_all: 0
