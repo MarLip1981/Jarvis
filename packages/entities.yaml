@@ -352,11 +352,7 @@ binary_sensor:
             hidden: !lambda 'return !x;'
         - lvgl.obj.update:
             id: btn_brama_karta_pedestrian
-            hidden: !lambda 'return !x && (!id(brama_lighting_enabled).has_state() || id(brama_lighting_enabled).state != "true");'
-        - lvgl.label.update:
-            id: lbl_brama_aux_button
-            text: !lambda |-
-              return x ? std::string("FURTKA") : std::string("OŚWIETLENIE");
+            hidden: !lambda 'return !x;'
   - platform: homeassistant
     id: brama_photocell
     entity_id: binary_sensor.wjazd_brama_wjazdowa_fotokomorka_przeszkoda
@@ -904,14 +900,18 @@ text_sensor:
               return std::string("BRAMA");
         - lvgl.obj.update:
             id: btn_brama_karta_main
-            width: !lambda 'return x.find("Otwarta") != std::string::npos ? 216 : 104;'
+            width: !lambda |-
+              const bool opened = x.find("Otwarta") != std::string::npos;
+              const bool pedestrian = id(brama_pedestrian_enabled).has_state() &&
+                                      id(brama_pedestrian_enabled).state;
+              return opened || !pedestrian ? 216 : 104;
         - lvgl.obj.update:
             id: btn_brama_karta_pedestrian
             hidden: !lambda |-
               const bool opened = x.find("Otwarta") != std::string::npos;
-              const bool lighting = id(brama_lighting_enabled).has_state() &&
-                                    id(brama_lighting_enabled).state == "true";
-              return opened || (!id(brama_pedestrian_enabled).state && !lighting);
+              const bool pedestrian = id(brama_pedestrian_enabled).has_state() &&
+                                       id(brama_pedestrian_enabled).state;
+              return opened || !pedestrian;
         - lvgl.label.update:
             id: lbl_pulpit_brama_status
             text: !lambda |-
@@ -1051,21 +1051,6 @@ text_sensor:
             id: gate_lamp_right
             bg_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
             shadow_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
-
-  - platform: homeassistant
-    id: brama_lighting_enabled
-    entity_id: sensor.brama_przesuwna_bft_jarvis
-    attribute: entrance_lighting_enabled_text
-    on_value:
-      then:
-        - lvgl.obj.update:
-            id: btn_brama_karta_pedestrian
-            hidden: !lambda 'return x != "true" && !id(brama_pedestrian_enabled).state;'
-        - lvgl.label.update:
-            id: lbl_brama_aux_button
-            text: !lambda |-
-              return id(brama_pedestrian_enabled).state ? std::string("FURTKA") : std::string("OŚWIETLENIE");
-
 
 button:
   - platform: template
