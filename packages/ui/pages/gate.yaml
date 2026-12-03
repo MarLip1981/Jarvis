@@ -349,65 +349,136 @@ lvgl:
             text_font: font_ui_18
             text_color: 0x888888
             recolor: true
-        - label:
-            id: lbl_brama_lock_caption
-            text: "Blokada zamknięcia"
+        # Trzy klikalne sekcje: opis u góry, stan pod nim.
+        # Klikniecie sekcji przelacza tylko przypisana funkcje.
+        - button:
+            id: btn_brama_lock_section
             x: 12
-            y: 159
-            width: 138
-            text_align: LEFT
-            text_font: font_ui_12
-            text_color: 0xFFFFFF
-        - label:
-            id: lbl_brama_lock_state
-            text: "--"
-            x: 150
-            y: 159
-            width: 78
-            text_align: CENTER
-            text_font: font_ui_12
-            text_color: 0x888888
-        - label:
-            id: lbl_brama_pillar_lock_caption
-            text: "Blokada słupka"
+            y: 154
+            width: 216
+            height: 36
+            pad_all: 0
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            widgets:
+              - label:
+                  id: lbl_brama_lock_caption
+                  text: "Blokada zamknięcia"
+                  align: TOP_MID
+                  y: 0
+                  width: 216
+                  text_align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lbl_brama_lock_state
+                  text: "Wyłączona"
+                  align: BOTTOM_MID
+                  y: 0
+                  width: 216
+                  text_align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0x888888
+            on_click:
+              - if:
+                  condition:
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_manual_lock_entity).has_state() && !id(brama_manual_lock_entity).state.empty();'
+                  then:
+                    - homeassistant.action:
+                        action: switch.toggle
+                        data_template:
+                          entity_id: "{{ target_switch }}"
+                        variables:
+                          target_switch: !lambda 'return id(brama_manual_lock_entity).state;'
+                    - script.execute: confirm_click
+        - button:
+            id: btn_brama_pillar_lock_section
             x: 12
-            y: 184
-            width: 138
-            text_align: LEFT
-            text_font: font_ui_12
-            text_color: 0xFFFFFF
-        - label:
-            id: lbl_brama_pillar_lock_state
-            text: "Wyłączona"
-            x: 150
-            y: 184
-            width: 78
-            text_align: CENTER
-            text_font: font_ui_12
-            text_color: 0x888888
-        - label:
-            id: lbl_brama_lighting_caption
-            text: "Oświetlenie wjazdu"
+            y: 194
+            width: 216
+            height: 36
+            pad_all: 0
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            widgets:
+              - label:
+                  id: lbl_brama_pillar_lock_caption
+                  text: "Blokada przycisku słupka"
+                  align: TOP_MID
+                  y: 0
+                  width: 216
+                  text_align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lbl_brama_pillar_lock_state
+                  text: "Wyłączona"
+                  align: BOTTOM_MID
+                  y: 0
+                  width: 216
+                  text_align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0x888888
+            on_click:
+              - if:
+                  condition:
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
+                  then:
+                    - homeassistant.action:
+                        action: switch.toggle
+                        data_template:
+                          entity_id: "{{ target_switch }}"
+                        variables:
+                          target_switch: !lambda 'return id(brama_pillar_lock_entity).state;'
+                    - script.execute: confirm_click
+        - button:
+            id: btn_brama_lighting_section
             x: 12
-            y: 209
-            width: 138
-            text_align: LEFT
-            text_font: font_ui_12
-            text_color: 0xFFFFFF
-        - label:
-            id: lbl_brama_lighting_state
-            text: "Wyłączone"
-            x: 150
-            y: 209
-            width: 78
-            text_align: CENTER
-            text_font: font_ui_12
-            text_color: 0x888888
+            y: 234
+            width: 216
+            height: 36
+            pad_all: 0
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            widgets:
+              - label:
+                  id: lbl_brama_lighting_caption
+                  text: "Oświetlenie wjazdu"
+                  align: TOP_MID
+                  y: 0
+                  width: 216
+                  text_align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lbl_brama_lighting_state
+                  text: "Wyłączone"
+                  align: BOTTOM_MID
+                  y: 0
+                  width: 216
+                  text_align: CENTER
+                  text_font: font_ui_12
+                  text_color: 0x888888
+            on_click:
+              - if:
+                  condition:
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
+                  then:
+                    - homeassistant.action:
+                        action: switch.toggle
+                        data_template:
+                          entity_id: "{{ target_switch }}"
+                        variables:
+                          target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
+                    - script.execute: confirm_click
         # Sterowanie brama i trybem furtki bezposrednio z karty.
         - button:
             id: btn_brama_karta_main
             x: 12
-            y: 238
+            y: 278
             width: 104
             height: 36
             pad_all: 0
@@ -517,67 +588,4 @@ lvgl:
                         variables:
                           target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
                     - script.execute: confirm_click
-        - button:
-            id: btn_brama_pillar_lock
-            x: 12
-            y: 280
-            width: 104
-            height: 36
-            pad_all: 0
-            bg_color: 0x18232B
-            border_width: 1
-            border_color: 0x45515C
-            radius: 5
-            shadow_width: 0
-            widgets:
-              - label:
-                  id: lbl_brama_pillar_lock_button
-                  text: "Blokada"
-                  align: CENTER
-                  text_font: font_ui_12
-                  text_color: 0xFFFFFF
-                  text_align: CENTER
-            on_click:
-              - if:
-                  condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
-                  then:
-                    - homeassistant.action:
-                        action: switch.toggle
-                        data_template:
-                          entity_id: "{{ target_switch }}"
-                        variables:
-                          target_switch: !lambda 'return id(brama_pillar_lock_entity).state;'
-                    - script.execute: confirm_click
-        - button:
-            id: btn_brama_entrance_lighting
-            x: 124
-            y: 280
-            width: 104
-            height: 36
-            pad_all: 0
-            bg_color: 0x18232B
-            border_width: 1
-            border_color: 0x45515C
-            radius: 5
-            shadow_width: 0
-            widgets:
-              - label:
-                  id: lbl_brama_entrance_lighting_button
-                  text: "Oświetlenie"
-                  align: CENTER
-                  text_font: font_ui_12
-                  text_color: 0xFFFFFF
-                  text_align: CENTER
-            on_click:
-              - if:
-                  condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
-                  then:
-                    - homeassistant.action:
-                        action: switch.toggle
-                        data_template:
-                          entity_id: "{{ target_switch }}"
-                        variables:
-                          target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
-                    - script.execute: confirm_click
+
