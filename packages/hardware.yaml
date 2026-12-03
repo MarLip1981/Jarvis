@@ -399,7 +399,7 @@ touchscreen:
       # Tykniecie tylko dla zwyklego stuknięcia (nie przeciągnięcie, nie wybudzenie).
       - if:
           condition:
-            lambda: 'return !id(touch_gesture_blocked) && !id(screen_was_asleep) && !id(brama_page_active);'
+            lambda: 'return !id(touch_gesture_blocked) && !id(screen_was_asleep);'
           then:
             - script.execute: beep_click
   # Śledzenie ruchu palca: on_touch startuje gest, on_update wykrywa
