@@ -1009,6 +1009,30 @@ text_sensor:
               return x == "on" ? lv_color_hex(0xFF4444) : x == "off"
                 ? lv_color_hex(0x00CC66) : lv_color_hex(0x888888);
   - platform: homeassistant
+    id: brama_pillar_lock_entity
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: pillar_button_lock_entity
+  - platform: homeassistant
+    id: brama_pillar_lock_state
+    entity_id: sensor.brama_przesuwna_bft_jarvis
+    attribute: pillar_button_lock_state
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_brama_pillar_lock_state
+            text: !lambda |-
+              if (x == "on") return std::string("Blokada słupka: WŁĄCZONA");
+              if (x == "off") return std::string("Blokada słupka: wyłączona");
+              return std::string("Blokada słupka: brak danych");
+            text_color: !lambda |-
+              return x == "on" ? lv_color_hex(0xFF4444) : x == "off"
+                ? lv_color_hex(0x00CC66) : lv_color_hex(0x888888);
+        - lvgl.obj.update:
+            id: gate_pillar_lock_dot
+            bg_color: !lambda |-
+              return x == "on" ? lv_color_hex(0xED4545) : x == "off"
+                ? lv_color_hex(0x42C878) : lv_color_hex(0x89939A);
+  - platform: homeassistant
     id: brama_entrance_lighting_entity
     entity_id: sensor.brama_przesuwna_bft_jarvis
     attribute: entrance_lighting_entity
