@@ -49,16 +49,6 @@ interval:
                   if (opening || open) return 230;
                   if (closing) return (((esphome::millis)() / 500) % 2) == 0 ? 230 : 0;
                   return 0;
-            # Aktywna blokada P3 pulsuje na czerwono.
-            - lvgl.label.update:
-                id: lbl_brama_warning
-                text_color: !lambda |-
-                  const bool lock = id(brama_manual_lock_state).has_state() &&
-                                    id(brama_manual_lock_state).state == "on";
-                  if (!lock) return id(brama_photocell).state
-                    ? lv_color_hex(0xFFCC00) : lv_color_hex(0xFF3333);
-                  return (((esphome::millis)() / 350) % 2) == 0
-                    ? lv_color_hex(0xFF3333) : lv_color_hex(0x8B0000);
       # Fizyczna dioda RGB: sygnalizacja cyklu bramy.
       # Dioda jest ruszana TYLKO gdy brama jest w ruchu/otwarta/miga po zamknieciu
       # oraz raz po zakonczeniu tych stanow (brama_led_busy). W stanie spoczynku
