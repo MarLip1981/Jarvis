@@ -551,7 +551,7 @@ lvgl:
                   value: !lambda 'return (esphome::millis)();'
             on_click:
               # FURTKA: dlugie przytrzymanie przelacza programowa blokade slupka.
-              # Krotkie przytrzymanie nadal uruchamia furtke; oswietlenie ma osobne sterowanie.
+              # Krotkie przytrzymanie nadal uruchamia furtke.
               - if:
                   condition:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 1500 && id(brama_pedestrian_enabled).state && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
@@ -577,15 +577,5 @@ lvgl:
                               return id(brama_main_button_entity).state;
                             return id(brama_pedestrian_button_entity).state;
                     - script.execute: confirm_click
-              - if:
-                  condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 600 && !id(brama_pedestrian_enabled).state && id(brama_lighting_enabled).has_state() && id(brama_lighting_enabled).state == "true" && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
-                  then:
-                    - homeassistant.action:
-                        action: switch.toggle
-                        data_template:
-                          entity_id: "{{ target_switch }}"
-                        variables:
-                          target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
-                    - script.execute: confirm_click
+
 
