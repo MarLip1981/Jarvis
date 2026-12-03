@@ -882,6 +882,19 @@ text_sensor:
                   x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x00FF00);
               return lv_color_hex(0x888888);
+        # Sygnalizator i jego poswiata dzialaja tylko podczas ruchu bramy.
+        - lvgl.obj.update:
+            id: gate_beacon
+            bg_opa: !lambda |-
+              const bool moving = x.find("Otwieranie") != std::string::npos ||
+                                  x.find("Zamykanie") != std::string::npos ||
+                                  x.find("Furtka") != std::string::npos;
+              return moving ? LV_OPA_COVER : LV_OPA_TRANSP;
+            shadow_opa: !lambda |-
+              const bool moving = x.find("Otwieranie") != std::string::npos ||
+                                  x.find("Zamykanie") != std::string::npos ||
+                                  x.find("Furtka") != std::string::npos;
+              return moving ? LV_OPA_COVER : LV_OPA_TRANSP;
         - lvgl.label.update:
             id: lbl_brama_main_button
             text: !lambda |-
@@ -1012,9 +1025,6 @@ text_sensor:
             bg_color: !lambda |-
               return x == "on" ? lv_color_hex(0xFF0000) : x == "off"
                 ? lv_color_hex(0x00FF00) : lv_color_hex(0x89939A);
-        - lvgl.obj.update:
-            id: gate_lighting_glow
-            shadow_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
   - platform: homeassistant
     id: brama_entrance_lighting_entity
     entity_id: sensor.brama_przesuwna_bft_jarvis
@@ -1033,6 +1043,14 @@ text_sensor:
               return std::string("--");
             text_color: !lambda |-
               return x == "on" ? lv_color_hex(0x00FF00) : x == "off" ? lv_color_hex(0xFF2020) : lv_color_hex(0x888888);
+        - lvgl.obj.update:
+            id: gate_lamp_left
+            bg_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
+            shadow_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
+        - lvgl.obj.update:
+            id: gate_lamp_right
+            bg_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
+            shadow_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
 
   - platform: homeassistant
     id: brama_lighting_enabled
