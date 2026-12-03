@@ -365,10 +365,10 @@ lvgl:
               - label:
                   id: lbl_brama_lock_caption
                   text: "Blokada zamknięcia"
-                  align: TOP_MID
+                  align: TOP_LEFT
                   y: 0
                   width: 216
-                  text_align: CENTER
+                  text_align: LEFT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - label:
@@ -406,10 +406,10 @@ lvgl:
               - label:
                   id: lbl_brama_pillar_lock_caption
                   text: "Blokada przycisku słupka"
-                  align: TOP_MID
+                  align: TOP_LEFT
                   y: 0
                   width: 216
-                  text_align: CENTER
+                  text_align: LEFT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - label:
@@ -447,10 +447,10 @@ lvgl:
               - label:
                   id: lbl_brama_lighting_caption
                   text: "Oświetlenie wjazdu"
-                  align: TOP_MID
+                  align: TOP_LEFT
                   y: 0
                   width: 216
-                  text_align: CENTER
+                  text_align: LEFT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - label:
