@@ -369,7 +369,7 @@ lvgl:
             text_color: 0x888888
         - label:
             id: lbl_brama_pillar_lock_caption
-            text: "Blokada przycisku słupka"
+            text: "Blokada słupka"
             x: 12
             y: 184
             width: 138
@@ -532,7 +532,7 @@ lvgl:
             widgets:
               - label:
                   id: lbl_brama_pillar_lock_button
-                  text: "BLOKADA"
+                  text: "Blokada"
                   align: CENTER
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
@@ -564,7 +564,7 @@ lvgl:
             widgets:
               - label:
                   id: lbl_brama_entrance_lighting_button
-                  text: "OŚWIETLENIE"
+                  text: "Oświetlenie"
                   align: CENTER
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
