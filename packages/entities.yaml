@@ -995,8 +995,8 @@ text_sensor:
         - lvgl.label.update:
             id: lbl_brama_lock_state
             text: !lambda |-
-              if (x == "on") return std::string("WŁĄCZONA");
-              if (x == "off") return std::string("WYŁĄCZONA");
+              if (x == "on") return std::string("Włączona");
+              if (x == "off") return std::string("Wyłączona");
               return std::string("--");
             text_color: !lambda |-
               return x == "on" ? lv_color_hex(0xFF2020) : x == "off"
