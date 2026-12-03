@@ -391,7 +391,6 @@ lvgl:
                           entity_id: "{{ target_switch }}"
                         variables:
                           target_switch: !lambda 'return id(brama_manual_lock_entity).state;'
-                    - script.execute: beep_click
                     - script.execute: confirm_click
         - button:
             id: btn_brama_pillar_lock_section
@@ -433,7 +432,6 @@ lvgl:
                           entity_id: "{{ target_switch }}"
                         variables:
                           target_switch: !lambda 'return id(brama_pillar_lock_entity).state;'
-                    - script.execute: beep_click
                     - script.execute: confirm_click
         - button:
             id: btn_brama_lighting_section
@@ -475,7 +473,6 @@ lvgl:
                           entity_id: "{{ target_switch }}"
                         variables:
                           target_switch: !lambda 'return id(brama_entrance_lighting_entity).state;'
-                    - script.execute: beep_click
                     - script.execute: confirm_click
         # Sterowanie brama i trybem furtki bezposrednio z karty.
         - button:
@@ -515,7 +512,6 @@ lvgl:
                           entity_id: "{{ target_switch }}"
                         variables:
                           target_switch: !lambda 'return id(brama_manual_lock_entity).state;'
-                    - script.execute: beep_click
                     - script.execute: confirm_click
               - if:
                   condition:
@@ -527,7 +523,6 @@ lvgl:
                           entity_id: "{{ target_button }}"
                         variables:
                           target_button: !lambda 'return id(brama_main_button_entity).state;'
-                    - script.execute: beep_click
                     - script.execute: confirm_click
         - button:
             id: btn_brama_karta_pedestrian
@@ -567,7 +562,6 @@ lvgl:
                           entity_id: "{{ target_switch }}"
                         variables:
                           target_switch: !lambda 'return id(brama_pillar_lock_entity).state;'
-                    - script.execute: beep_click
                     - script.execute: confirm_click
               - if:
                   condition:
@@ -582,7 +576,6 @@ lvgl:
                             if (id(brama_ha_status).has_state() && id(brama_ha_status).state == "Otwarta")
                               return id(brama_main_button_entity).state;
                             return id(brama_pedestrian_button_entity).state;
-                    - script.execute: beep_click
                     - script.execute: confirm_click
 
 
