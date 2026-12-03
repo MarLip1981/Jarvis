@@ -250,6 +250,20 @@ lvgl:
                   border_width: 1
                   border_color: 0x46565E
                   radius: 3
+              # Osobny blask lampy wjazdowej; nie zmienia sygnalizatora bramy.
+              - obj:
+                  id: gate_lighting_glow
+                  x: 148
+                  y: 3
+                  width: 14
+                  height: 14
+                  bg_color: 0xFFD21F
+                  bg_opa: TRANSP
+                  border_width: 0
+                  radius: 7
+                  shadow_width: 18
+                  shadow_color: 0xFFAA00
+                  shadow_opa: 0%
               - obj:
                   id: gate_beacon
                   x: 152
