@@ -283,7 +283,7 @@ lvgl:
                           - homeassistant.action:
                               action: switch.toggle
                               data:
-                                entity_id: switch.wjazd_brama_wjazdowa_oswietlenie
+                                entity_id: switch.wjazd_brama_wjazdowa_oswietlenie_wjazdu
                     - if:
                         condition:
                           lambda: 'return id(lamp_selected) == "outdoor_podworko";'
