@@ -10,7 +10,9 @@
 #   ciągły blok sterty),
 # - okładka: ponowienie pobrania po błędzie (np. brak pamięci dla dekodera
 #   zaraz po starcie), maks. 3 próby co 15 s,
-# - logger: xpt2046 na INFO (wpisy "Touchscreen Update" zalewały log).
+# - logger: xpt2046 na INFO (wpisy "Touchscreen Update" zalewały log),
+# - interval 200 ms: flagi usypiania zgodne z wymuszonym podświetleniem bramy
+#   (pierwsze stuknięcie na stronie bramy nie jest już traktowane jako wybudzenie).
 
 esphome:
   includes:
@@ -44,6 +46,15 @@ globals:
     initial_value: "0"
   # Czy interval bramy (runtime.yaml) aktualnie steruje dioda statusu.
   - id: brama_led_busy
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  # Stan flag usypiania sprzed wymuszenia 100% podswietlenia przez brame.
+  - id: brama_orig_screen_dimmed
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  - id: brama_orig_screen_off
     type: bool
     restore_value: false
     initial_value: "false"
@@ -501,3 +512,33 @@ interval:
             lambda: 'return id(identify_active);'
           then:
             - script.execute: beep_find
+  # Gdy brama wymusza 100% podswietlenia (brama_backlight_override), ekran jest
+  # naprawde wlaczony, wiec flagi usypiania nie moga mowic "ekran spi". Inaczej
+  # pierwsze stukniecie na stronie bramy jest traktowane jako wybudzenie
+  # (bez akcji i bez dzwieku klikniecia). Po zakonczeniu cyklu flagi wracaja
+  # do stanu sprzed ruchu bramy.
+  - interval: 200ms
+    then:
+      - lambda: |-
+          static bool prev = false;
+          const bool ov = id(brama_backlight_override);
+          if (ov && !prev) {
+            id(brama_orig_screen_dimmed) = id(screen_dimmed);
+            id(brama_orig_screen_off) = id(screen_off);
+          }
+          if (ov) {
+            id(screen_dimmed) = false;
+            id(screen_off) = false;
+            // Zabezpieczenie: cykl bramy krotszy niz 15 s od startu nie zostawia
+            // wymuszonego podswietlenia na stale.
+            if (id(brama_closed_flash_ms) == 0 && id(brama_ha_status).has_state() &&
+                (id(brama_ha_status).state.rfind("Zamknięta", 0) == 0 ||
+                 id(brama_ha_status).state.rfind("Zamknieta", 0) == 0)) {
+              id(brama_closed_flash_ms) = (esphome::millis)();
+            }
+          } else if (prev) {
+            id(screen_dimmed) = id(brama_orig_screen_dimmed);
+            id(screen_off) = id(brama_orig_screen_off);
+            id(last_activity_ms) = (esphome::millis)();
+          }
+          prev = ov;
