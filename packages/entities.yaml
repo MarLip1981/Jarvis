@@ -517,7 +517,7 @@ text_sensor:
 
   - platform: homeassistant
     id: state_outdoor_wjazd_raw
-    entity_id: switch.wjazd_brama_wjazdowa_oswietlenie
+    entity_id: switch.wjazd_brama_wjazdowa_oswietlenie_wjazdu
     on_value:
       then:
         - script.execute: prepare_lamp_page
