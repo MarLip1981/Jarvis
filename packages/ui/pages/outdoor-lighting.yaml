@@ -5,6 +5,8 @@
 # zielona zarowka = swieci, szara = wylaczona, czerwona = niedostepna.
 # Ikonki odswieza entities.yaml z tekstow state_*_raw (zdarzeniowo).
 # Tekst przesuniety o 14 px w prawo (x: 14), zeby nie dotykal ikonki.
+# WJAZD: krotkie dotkniecie (<0,5 s) przelacza oswietlenie wjazdu (switch bramy),
+# dlugie otwiera strone lampy; stan ikonki pochodzi z tego samego switcha.
 
 lvgl:
   pages:
@@ -139,20 +141,35 @@ lvgl:
                   x: 14
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
+            on_press:
+              - globals.set:
+                  id: btn_press_ms
+                  value: !lambda 'return (esphome::millis)();'
             on_click:
               - if:
                   condition:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked);'
                   then:
-                    - globals.set:
-                        id: lamp_selected
-                        value: !lambda 'return std::string("outdoor_wjazd");'
-                    - lvgl.page.show:
-                        id: page_lampa_wspolna
-                        animation: NONE
-                        time: 200ms
-                    - script.execute: prepare_lamp_page
-                    - script.execute: confirm_click
+                    - if:
+                        condition:
+                          lambda: 'return ((esphome::millis)() - id(btn_press_ms)) > 500;'
+                        then:
+                          - globals.set:
+                              id: lamp_selected
+                              value: !lambda 'return std::string("outdoor_wjazd");'
+                          - lvgl.page.show:
+                              id: page_lampa_wspolna
+                              animation: NONE
+                              time: 200ms
+                          - script.execute: prepare_lamp_page
+                          - script.execute: confirm_click
+                        else:
+                          # Krotkie dotkniecie: przelacz oswietlenie wjazdu (przekaznik P4 bramy).
+                          - homeassistant.action:
+                              action: switch.toggle
+                              data:
+                                entity_id: switch.wjazd_brama_wjazdowa_oswietlenie
+                          - script.execute: confirm_click
         - button:
             id: btn_zewnetrzne_podworko
             x: 10
