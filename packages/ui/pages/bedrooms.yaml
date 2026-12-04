@@ -279,10 +279,11 @@ lvgl:
                         condition:
                           lambda: 'return id(lamp_selected) == "outdoor_wjazd";'
                         then:
+                          # Oswietlenie wjazdu = switch bramy (P4), nie light.oswietlenie_zewnetrzne_wjazd.
                           - homeassistant.action:
-                              action: light.toggle
+                              action: switch.toggle
                               data:
-                                entity_id: light.oswietlenie_zewnetrzne_wjazd
+                                entity_id: switch.wjazd_brama_wjazdowa_oswietlenie
                     - if:
                         condition:
                           lambda: 'return id(lamp_selected) == "outdoor_podworko";'
