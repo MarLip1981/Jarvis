@@ -284,12 +284,14 @@ lvgl:
                   id: gate_beacon
                   x: 151
                   y: 5
-                  width: 9
-                  height: 9
+                  width: 10
+                  height: 10
                   bg_color: 0xFFD21F
                   bg_opa: TRANSP
                   border_width: 0
                   radius: 5
+                  scrollable: false
+                  scrollbar_mode: "OFF"
                   shadow_width: 22
                   shadow_color: 0xFFAA00
                   shadow_opa: 0%
