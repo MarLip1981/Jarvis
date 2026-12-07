@@ -599,7 +599,7 @@ lvgl:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 1500 && id(brama_pedestrian_enabled).state && id(brama_lighting_enabled).has_state() && id(brama_lighting_enabled).state == "true" && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
                   then:
                     - homeassistant.action:
-                        action: light.toggle
+                        action: switch.toggle
                         data_template:
                           entity_id: "{{ target_switch }}"
                         variables:
@@ -624,7 +624,7 @@ lvgl:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 600 && !id(brama_pedestrian_enabled).state && id(brama_lighting_enabled).has_state() && id(brama_lighting_enabled).state == "true" && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
                   then:
                     - homeassistant.action:
-                        action: light.toggle
+                        action: switch.toggle
                         data_template:
                           entity_id: "{{ target_switch }}"
                         variables:
