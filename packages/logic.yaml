@@ -227,13 +227,6 @@ script:
       - lvgl.obj.update:
           id: obj_podworko_mode
           hidden: !lambda 'return id(lamp_selected) != "outdoor_podworko";'
-      - lvgl.label.update:
-          id: lbl_podworko_current_mode
-          text: !lambda |-
-            if (!id(podworko_current_mode_raw).has_state() ||
-                id(podworko_current_mode_raw).state.empty())
-              return std::string("Aktualny tryb: --");
-            return std::string("Aktualny tryb: ") + id(podworko_current_mode_raw).state;
       - lvgl.widget.update:
           id: sw_podworko_auto_mode
           state:
