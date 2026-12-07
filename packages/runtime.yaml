@@ -334,7 +334,7 @@ interval:
           const bool studio_on = id(state_sypialnia_lampa_raw).has_state() && id(state_sypialnia_lampa_raw).state == "on";
           const bool erni_on = id(state_erni_lampa_raw).has_state() && id(state_erni_lampa_raw).state == "on";
           const bool wejscie_on = id(state_wejscie_schodki_lampa_raw).has_state() && id(state_wejscie_schodki_lampa_raw).state == "on";
-          const bool wjazd_on = id(state_outdoor_wjazd_raw).has_state() && id(state_outdoor_wjazd_raw).state == "on";
+          const bool wjazd_on = id(brama_entrance_lighting_state).has_state() && id(brama_entrance_lighting_state).state == "on";
           const bool podworko_on = id(state_outdoor_podworko_raw).has_state() && id(state_outdoor_podworko_raw).state == "on";
           const bool adresowka_on = id(state_adresowka_lampa_raw).has_state() && id(state_adresowka_lampa_raw).state == "on";
           const int on_count = (salon_on ? 1 : 0) + (studio_on ? 1 : 0) + (erni_on ? 1 : 0) +
