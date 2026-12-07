@@ -225,6 +225,26 @@ script:
           id: obj_lampa_adjustments
           hidden: !lambda 'return id(lamp_selected) == "studio" || id(lamp_selected) == "outdoor_wjazd" || id(lamp_selected) == "outdoor_podworko";'
       - lvgl.obj.update:
+          id: obj_podworko_mode
+          hidden: !lambda 'return id(lamp_selected) != "outdoor_podworko";'
+      - lvgl.label.update:
+          id: lbl_podworko_current_mode
+          text: !lambda |-
+            if (!id(podworko_current_mode_raw).has_state() ||
+                id(podworko_current_mode_raw).state.empty())
+              return std::string("Aktualny tryb: --");
+            return std::string("Aktualny tryb: ") + id(podworko_current_mode_raw).state;
+      - lvgl.label.update:
+          id: lbl_podworko_mode_toggle
+          text: !lambda |-
+            if (!id(podworko_auto_mode_raw).has_state())
+              return std::string("BRAK STANU");
+            if (id(podworko_auto_mode_raw).state == "on")
+              return std::string("USTAW MANUALNY");
+            if (id(podworko_auto_mode_raw).state == "off")
+              return std::string("WŁĄCZ AUTOMAT");
+            return std::string("BRAK STANU");
+      - lvgl.obj.update:
           id: obj_lampa_colors
           hidden: !lambda 'return id(lamp_selected) != "salon";'
       - lvgl.obj.update:
