@@ -517,7 +517,7 @@ text_sensor:
 
   - platform: homeassistant
     id: state_outdoor_podworko_raw
-    entity_id: light.oswietlenie_zewnetrzne_podworko
+    entity_id: light.podworko_oswietlenie_zewnetrzne_podworko
     on_value:
       then:
         - script.execute: prepare_lamp_page
@@ -531,6 +531,24 @@ text_sensor:
               if (x == "on") return lv_color_hex(0x00FF00);
               if (x == "off") return lv_color_hex(0x888888);
               return lv_color_hex(0xFF3333);
+    internal: true
+
+  # Aktualny tryb sterowania oświetleniem podwórka.
+  - platform: homeassistant
+    id: podworko_current_mode_raw
+    entity_id: sensor.podworko_oswietlenie_zewnetrzne_aktualny_tryb
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
+    internal: true
+
+  # Stan przełącznika: OFF = manualny, ON = automatyczny.
+  - platform: homeassistant
+    id: podworko_auto_mode_raw
+    entity_id: switch.podworko_oswietlenie_zewnetrzne_tryb_automatyczny
+    on_value:
+      then:
+        - script.execute: prepare_lamp_page
     internal: true
 
   - platform: homeassistant
