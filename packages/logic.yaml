@@ -163,7 +163,7 @@ script:
             else if (id(lamp_selected) == "studio" && id(state_sypialnia_lampa_raw).has_state()) raw = id(state_sypialnia_lampa_raw).state;
             else if (id(lamp_selected) == "adresowka" && id(state_adresowka_lampa_raw).has_state()) raw = id(state_adresowka_lampa_raw).state;
             else if (id(lamp_selected) == "wejscie_schodki" && id(state_wejscie_schodki_lampa_raw).has_state()) raw = id(state_wejscie_schodki_lampa_raw).state;
-            else if (id(lamp_selected) == "outdoor_wjazd" && id(state_outdoor_wjazd_raw).has_state()) raw = id(state_outdoor_wjazd_raw).state;
+            else if (id(lamp_selected) == "outdoor_wjazd" && id(brama_entrance_lighting_state).has_state()) raw = id(brama_entrance_lighting_state).state;
             else if (id(lamp_selected) == "outdoor_podworko" && id(state_outdoor_podworko_raw).has_state()) raw = id(state_outdoor_podworko_raw).state;
             else if (id(lamp_selected) == "erni" && id(state_erni_lampa_raw).has_state()) raw = id(state_erni_lampa_raw).state;
             if (raw == "on") return std::string("Lampa: WŁĄCZONA");
@@ -175,7 +175,7 @@ script:
             else if (id(lamp_selected) == "studio" && id(state_sypialnia_lampa_raw).has_state()) raw = id(state_sypialnia_lampa_raw).state;
             else if (id(lamp_selected) == "adresowka" && id(state_adresowka_lampa_raw).has_state()) raw = id(state_adresowka_lampa_raw).state;
             else if (id(lamp_selected) == "wejscie_schodki" && id(state_wejscie_schodki_lampa_raw).has_state()) raw = id(state_wejscie_schodki_lampa_raw).state;
-            else if (id(lamp_selected) == "outdoor_wjazd" && id(state_outdoor_wjazd_raw).has_state()) raw = id(state_outdoor_wjazd_raw).state;
+            else if (id(lamp_selected) == "outdoor_wjazd" && id(brama_entrance_lighting_state).has_state()) raw = id(brama_entrance_lighting_state).state;
             else if (id(lamp_selected) == "outdoor_podworko" && id(state_outdoor_podworko_raw).has_state()) raw = id(state_outdoor_podworko_raw).state;
             else if (id(lamp_selected) == "erni" && id(state_erni_lampa_raw).has_state()) raw = id(state_erni_lampa_raw).state;
             if (raw == "on") return lv_color_hex(0x00FF00);
@@ -189,7 +189,7 @@ script:
             else if (id(lamp_selected) == "studio" && id(state_sypialnia_lampa_raw).has_state()) raw = id(state_sypialnia_lampa_raw).state;
             else if (id(lamp_selected) == "adresowka" && id(state_adresowka_lampa_raw).has_state()) raw = id(state_adresowka_lampa_raw).state;
             else if (id(lamp_selected) == "wejscie_schodki" && id(state_wejscie_schodki_lampa_raw).has_state()) raw = id(state_wejscie_schodki_lampa_raw).state;
-            else if (id(lamp_selected) == "outdoor_wjazd" && id(state_outdoor_wjazd_raw).has_state()) raw = id(state_outdoor_wjazd_raw).state;
+            else if (id(lamp_selected) == "outdoor_wjazd" && id(brama_entrance_lighting_state).has_state()) raw = id(brama_entrance_lighting_state).state;
             else if (id(lamp_selected) == "outdoor_podworko" && id(state_outdoor_podworko_raw).has_state()) raw = id(state_outdoor_podworko_raw).state;
             else if (id(lamp_selected) == "erni" && id(state_erni_lampa_raw).has_state()) raw = id(state_erni_lampa_raw).state;
             if (raw == "on") return std::string("\U000F06E8");
@@ -201,7 +201,7 @@ script:
             else if (id(lamp_selected) == "studio" && id(state_sypialnia_lampa_raw).has_state()) raw = id(state_sypialnia_lampa_raw).state;
             else if (id(lamp_selected) == "adresowka" && id(state_adresowka_lampa_raw).has_state()) raw = id(state_adresowka_lampa_raw).state;
             else if (id(lamp_selected) == "wejscie_schodki" && id(state_wejscie_schodki_lampa_raw).has_state()) raw = id(state_wejscie_schodki_lampa_raw).state;
-            else if (id(lamp_selected) == "outdoor_wjazd" && id(state_outdoor_wjazd_raw).has_state()) raw = id(state_outdoor_wjazd_raw).state;
+            else if (id(lamp_selected) == "outdoor_wjazd" && id(brama_entrance_lighting_state).has_state()) raw = id(brama_entrance_lighting_state).state;
             else if (id(lamp_selected) == "outdoor_podworko" && id(state_outdoor_podworko_raw).has_state()) raw = id(state_outdoor_podworko_raw).state;
             else if (id(lamp_selected) == "erni" && id(state_erni_lampa_raw).has_state()) raw = id(state_erni_lampa_raw).state;
             if (raw == "on") return lv_color_hex(0x00FF00);
@@ -215,7 +215,7 @@ script:
             else if (id(lamp_selected) == "studio" && id(state_sypialnia_lampa_raw).has_state()) raw = id(state_sypialnia_lampa_raw).state;
             else if (id(lamp_selected) == "adresowka" && id(state_adresowka_lampa_raw).has_state()) raw = id(state_adresowka_lampa_raw).state;
             else if (id(lamp_selected) == "wejscie_schodki" && id(state_wejscie_schodki_lampa_raw).has_state()) raw = id(state_wejscie_schodki_lampa_raw).state;
-            else if (id(lamp_selected) == "outdoor_wjazd" && id(state_outdoor_wjazd_raw).has_state()) raw = id(state_outdoor_wjazd_raw).state;
+            else if (id(lamp_selected) == "outdoor_wjazd" && id(brama_entrance_lighting_state).has_state()) raw = id(brama_entrance_lighting_state).state;
             else if (id(lamp_selected) == "outdoor_podworko" && id(state_outdoor_podworko_raw).has_state()) raw = id(state_outdoor_podworko_raw).state;
             else if (id(lamp_selected) == "erni" && id(state_erni_lampa_raw).has_state()) raw = id(state_erni_lampa_raw).state;
             if (raw == "on") return std::string("WYŁĄCZ LAMPĘ");
