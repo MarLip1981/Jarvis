@@ -234,16 +234,22 @@ script:
                 id(podworko_current_mode_raw).state.empty())
               return std::string("Aktualny tryb: --");
             return std::string("Aktualny tryb: ") + id(podworko_current_mode_raw).state;
+      - lvgl.widget.update:
+          id: sw_podworko_auto_mode
+          state:
+            checked: !lambda 'return id(podworko_auto_mode_raw).has_state() && id(podworko_auto_mode_raw).state == "on";'
       - lvgl.label.update:
-          id: lbl_podworko_mode_toggle
-          text: !lambda |-
-            if (!id(podworko_auto_mode_raw).has_state())
-              return std::string("BRAK STANU");
-            if (id(podworko_auto_mode_raw).state == "on")
-              return std::string("USTAW MANUALNY");
-            if (id(podworko_auto_mode_raw).state == "off")
-              return std::string("WŁĄCZ AUTOMAT");
-            return std::string("BRAK STANU");
+          id: lbl_podworko_manual
+          text_color: !lambda |-
+            if (!id(podworko_auto_mode_raw).has_state()) return lv_color_hex(0xFFFFFF);
+            return id(podworko_auto_mode_raw).state == "on"
+              ? lv_color_hex(0xFFFFFF) : lv_color_hex(0x299BFF);
+      - lvgl.label.update:
+          id: lbl_podworko_automatic
+          text_color: !lambda |-
+            if (!id(podworko_auto_mode_raw).has_state()) return lv_color_hex(0xFFFFFF);
+            return id(podworko_auto_mode_raw).state == "on"
+              ? lv_color_hex(0x299BFF) : lv_color_hex(0xFFFFFF);
       - lvgl.obj.update:
           id: obj_lampa_colors
           hidden: !lambda 'return id(lamp_selected) != "salon";'
