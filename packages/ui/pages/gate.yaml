@@ -470,7 +470,7 @@ lvgl:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_entrance_lighting_entity).has_state() && !id(brama_entrance_lighting_entity).state.empty();'
                   then:
                     - homeassistant.action:
-                        action: switch.toggle
+                        action: light.toggle
                         data_template:
                           entity_id: "{{ target_switch }}"
                         variables:
