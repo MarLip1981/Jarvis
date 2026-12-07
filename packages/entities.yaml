@@ -516,24 +516,6 @@ text_sensor:
     internal: true
 
   - platform: homeassistant
-    id: state_outdoor_wjazd_raw
-    entity_id: switch.wjazd_brama_wjazdowa_oswietlenie_wjazdu
-    on_value:
-      then:
-        - script.execute: prepare_lamp_page
-        - lvgl.label.update:
-            id: lbl_zewn_wjazd_icon
-            text: !lambda |-
-              if (x == "on") return std::string("\U000F06E8");
-              if (x == "off") return std::string("\U000F0336");
-              return std::string("\U000F0E4F");
-            text_color: !lambda |-
-              if (x == "on") return lv_color_hex(0x00FF00);
-              if (x == "off") return lv_color_hex(0x888888);
-              return lv_color_hex(0xFF3333);
-    internal: true
-
-  - platform: homeassistant
     id: state_outdoor_podworko_raw
     entity_id: light.oswietlenie_zewnetrzne_podworko
     on_value:
@@ -1044,6 +1026,17 @@ text_sensor:
     attribute: entrance_lighting_state
     on_value:
       then:
+        - script.execute: prepare_lamp_page
+        - lvgl.label.update:
+            id: lbl_zewn_wjazd_icon
+            text: !lambda |-
+              if (x == "on") return std::string("\U000F06E8");
+              if (x == "off") return std::string("\U000F0336");
+              return std::string("\U000F0E4F");
+            text_color: !lambda |-
+              if (x == "on") return lv_color_hex(0x00FF00);
+              if (x == "off") return lv_color_hex(0x888888);
+              return lv_color_hex(0xFF3333);
         - lvgl.label.update:
             id: lbl_brama_lighting_state
             text: !lambda |-
