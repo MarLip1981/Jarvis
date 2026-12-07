@@ -533,15 +533,6 @@ text_sensor:
               return lv_color_hex(0xFF3333);
     internal: true
 
-  # Aktualny tryb sterowania oświetleniem podwórka.
-  - platform: homeassistant
-    id: podworko_current_mode_raw
-    entity_id: sensor.podworko_oswietlenie_zewnetrzne_aktualny_tryb
-    on_value:
-      then:
-        - script.execute: prepare_lamp_page
-    internal: true
-
   # Stan przełącznika: OFF = manualny, ON = automatyczny.
   - platform: homeassistant
     id: podworko_auto_mode_raw
