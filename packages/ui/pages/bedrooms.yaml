@@ -393,28 +393,29 @@ lvgl:
             hidden: true
             widgets:
               - label:
-                  id: lbl_podworko_current_mode
-                  text: "Aktualny tryb: --"
-                  align: TOP_MID
-                  y: 0
-                  width: 224
-                  text_align: CENTER
-                  text_font: font_ui_12
-                  text_color: 0xCCCCCC
-              - label:
                   id: lbl_podworko_manual
                   text: "Manualny"
                   x: 0
-                  y: 25
-                  width: 76
-                  height: 24
+                  y: 0
+                  width: 110
+                  height: 22
+                  text_align: LEFT
+                  text_font: font_ui_12
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lbl_podworko_automatic
+                  text: "Automatyczny"
+                  x: 114
+                  y: 0
+                  width: 110
+                  height: 22
                   text_align: RIGHT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - switch:
                   id: sw_podworko_auto_mode
-                  x: 86
-                  y: 24
+                  x: 88
+                  y: 26
                   width: 48
                   height: 26
                   bg_color: 0x30343B
@@ -445,16 +446,6 @@ lvgl:
                               id: sw_podworko_auto_mode
                               state:
                                 checked: !lambda 'return id(podworko_auto_mode_raw).has_state() && id(podworko_auto_mode_raw).state == "on";'
-              - label:
-                  id: lbl_podworko_automatic
-                  text: "Automatyczny"
-                  x: 140
-                  y: 25
-                  width: 84
-                  height: 24
-                  text_align: LEFT
-                  text_font: font_ui_12
-                  text_color: 0xFFFFFF
         - obj:
             id: obj_lampa_colors
             x: 2
