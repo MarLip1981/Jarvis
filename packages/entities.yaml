@@ -1036,20 +1036,17 @@ text_sensor:
               - repeat:
                   count: 3
                   then:
-                    - repeat:
-                        count: 3
-                        then:
-                          - lvgl.obj.update:
-                              id: gate_pillar_lock_dot
-                              bg_opa: COVER
-                          - delay: !lambda 'return x == "on" ? 150 : 500;'
-                          - lvgl.obj.update:
-                              id: gate_pillar_lock_dot
-                              bg_opa: TRANSP
-                          - delay: !lambda 'return x == "on" ? 150 : 500;'
                     - lvgl.obj.update:
                         id: gate_pillar_lock_dot
                         bg_opa: COVER
+                    - delay: !lambda 'return x == "on" ? 150 : 500;'
+                    - lvgl.obj.update:
+                        id: gate_pillar_lock_dot
+                        bg_opa: TRANSP
+                    - delay: !lambda 'return x == "on" ? 150 : 500;'
+              - lvgl.obj.update:
+                  id: gate_pillar_lock_dot
+                  bg_opa: COVER
         - globals.set:
             id: brama_pillar_lock_last_state
             value: !lambda 'return x;'
