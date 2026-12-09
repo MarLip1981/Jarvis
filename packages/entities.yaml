@@ -1025,6 +1025,28 @@ text_sensor:
             bg_color: !lambda |-
               return x == "on" ? lv_color_hex(0xFF0000) : x == "off"
                 ? lv_color_hex(0x00FF00) : lv_color_hex(0x89939A);
+        - if:
+            condition:
+              lambda: |-
+                const std::string &previous = id(brama_pillar_lock_last_state);
+                return (x == "on" || x == "off") &&
+                       (previous == "on" || previous == "off") &&
+                       x != previous;
+            then:
+              - repeat:
+                  count: 3
+                  then:
+                    - lvgl.obj.update:
+                        id: gate_pillar_lock_dot
+                        bg_opa: TRANSP
+                    - delay: !lambda 'return x == "on" ? 150 : 500;'
+                    - lvgl.obj.update:
+                        id: gate_pillar_lock_dot
+                        bg_opa: COVER
+                    - delay: !lambda 'return x == "on" ? 150 : 500;'
+        - globals.set:
+            id: brama_pillar_lock_last_state
+            value: !lambda 'return x;'
   - platform: homeassistant
     id: brama_entrance_lighting_entity
     entity_id: sensor.brama_przesuwna_bft_jarvis
