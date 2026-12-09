@@ -1078,7 +1078,7 @@ text_sensor:
               if (x == "off") return std::string("Wyłączone");
               return std::string("--");
             text_color: !lambda |-
-              return x == "on" ? lv_color_hex(0x00FF00) : x == "off" ? lv_color_hex(0xFF2020) : lv_color_hex(0x888888);
+              return x == "on" ? lv_color_hex(0xFF2020) : x == "off" ? lv_color_hex(0x00FF00) : lv_color_hex(0x888888);
         - lvgl.obj.update:
             id: gate_lamp_left
             bg_opa: !lambda 'return x == "on" ? LV_OPA_COVER : LV_OPA_TRANSP;'
