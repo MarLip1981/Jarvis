@@ -57,6 +57,10 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: "0"
+  - id: brama_pillar_lock_last_state
+    type: std::string
+    restore_value: false
+    initial_value: '"unknown"'
   - id: brama_position_start
     type: float
     restore_value: false
