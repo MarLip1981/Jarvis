@@ -517,7 +517,7 @@ text_sensor:
 
   - platform: homeassistant
     id: state_outdoor_podworko_raw
-    entity_id: light.podworko_oswietlenie_zewnetrzne_podworko
+    entity_id: light.podworko_oswietlenie_zewnetrzne_oswietlenie
     on_value:
       then:
         - script.execute: prepare_lamp_page
@@ -533,12 +533,32 @@ text_sensor:
               return lv_color_hex(0xFF3333);
     internal: true
 
-  # Stan przełącznika: OFF = manualny, ON = automatyczny.
+  # Zakres oświetlenia wybrany w firmware: Tył albo Wszystko.
   - platform: homeassistant
-    id: podworko_auto_mode_raw
-    entity_id: switch.podworko_oswietlenie_zewnetrzne_tryb_automatyczny
+    id: podworko_range_raw
+    entity_id: select.podworko_oswietlenie_zewnetrzne_zakres_oswietlenia
     on_value:
       then:
+        - script.execute: ha_rx_flash
+        - script.execute: prepare_lamp_page
+    internal: true
+
+  # Rzeczywiste stany przekaźników — wskaźniki, bez osobnego sterowania.
+  - platform: homeassistant
+    id: state_outdoor_tyl_raw
+    entity_id: switch.podworko_oswietlenie_zewnetrzne_przekaznik_1_tyl
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
+        - script.execute: prepare_lamp_page
+    internal: true
+
+  - platform: homeassistant
+    id: state_outdoor_bok_raw
+    entity_id: switch.podworko_oswietlenie_zewnetrzne_przekaznik_2_lampa_dodatkowa
+    on_value:
+      then:
+        - script.execute: ha_rx_flash
         - script.execute: prepare_lamp_page
     internal: true
 
