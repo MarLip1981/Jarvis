@@ -211,6 +211,39 @@ script:
             if (raw == "on") return lv_color_hex(0x00FF00);
             if (raw == "off") return lv_color_hex(0x888888);
             return lv_color_hex(0xFF3333);
+      - lvgl.widget.update:
+          id: lbl_lampa_icon
+          hidden: !lambda 'return id(lamp_selected) == "outdoor_podworko";'
+      - lvgl.widget.update:
+          id: lbl_lampa_icon_tyl
+          hidden: !lambda 'return id(lamp_selected) != "outdoor_podworko";'
+      - lvgl.widget.update:
+          id: lbl_lampa_icon_bok
+          hidden: !lambda 'return id(lamp_selected) != "outdoor_podworko";'
+      - lvgl.widget.update:
+          id: lbl_lampa_tyl_caption
+          hidden: !lambda 'return id(lamp_selected) != "outdoor_podworko";'
+      - lvgl.widget.update:
+          id: lbl_lampa_bok_caption
+          hidden: !lambda 'return id(lamp_selected) != "outdoor_podworko";'
+      - lvgl.label.update:
+          id: lbl_lampa_icon_tyl
+          text: !lambda |-
+            if (id(state_outdoor_tyl_raw).has_state() && id(state_outdoor_tyl_raw).state == "on") return std::string("\U000F06E8");
+            if (id(state_outdoor_tyl_raw).has_state() && id(state_outdoor_tyl_raw).state == "off") return std::string("\U000F0336");
+            return std::string("\U000F0E4F");
+          text_color: !lambda |-
+            if (!id(state_outdoor_tyl_raw).has_state()) return lv_color_hex(0xFF3333);
+            return id(state_outdoor_tyl_raw).state == "on" ? lv_color_hex(0x00FF00) : lv_color_hex(0x888888);
+      - lvgl.label.update:
+          id: lbl_lampa_icon_bok
+          text: !lambda |-
+            if (id(state_outdoor_bok_raw).has_state() && id(state_outdoor_bok_raw).state == "on") return std::string("\U000F06E8");
+            if (id(state_outdoor_bok_raw).has_state() && id(state_outdoor_bok_raw).state == "off") return std::string("\U000F0336");
+            return std::string("\U000F0E4F");
+          text_color: !lambda |-
+            if (!id(state_outdoor_bok_raw).has_state()) return lv_color_hex(0xFF3333);
+            return id(state_outdoor_bok_raw).state == "on" ? lv_color_hex(0x00FF00) : lv_color_hex(0x888888);
       - lvgl.label.update:
           id: lbl_lampa_toggle
           text: !lambda |-
@@ -234,18 +267,18 @@ script:
       - lvgl.widget.update:
           id: sw_podworko_auto_mode
           state:
-            checked: !lambda 'return id(podworko_auto_mode_raw).has_state() && id(podworko_auto_mode_raw).state == "on";'
+            checked: !lambda 'return id(podworko_range_raw).has_state() && id(podworko_range_raw).state == "Wszystko";'
       - lvgl.label.update:
           id: lbl_podworko_manual
           text_color: !lambda |-
-            if (!id(podworko_auto_mode_raw).has_state()) return lv_color_hex(0xFFFFFF);
-            return id(podworko_auto_mode_raw).state == "on"
-              ? lv_color_hex(0xFFFFFF) : lv_color_hex(0x299BFF);
+            if (!id(podworko_range_raw).has_state()) return lv_color_hex(0xFFFFFF);
+            return id(podworko_range_raw).state == "Tył"
+              ? lv_color_hex(0x299BFF) : lv_color_hex(0xFFFFFF);
       - lvgl.label.update:
           id: lbl_podworko_automatic
           text_color: !lambda |-
-            if (!id(podworko_auto_mode_raw).has_state()) return lv_color_hex(0xFFFFFF);
-            return id(podworko_auto_mode_raw).state == "on"
+            if (!id(podworko_range_raw).has_state()) return lv_color_hex(0xFFFFFF);
+            return id(podworko_range_raw).state == "Wszystko"
               ? lv_color_hex(0x299BFF) : lv_color_hex(0xFFFFFF);
       - lvgl.obj.update:
           id: obj_lampa_colors
