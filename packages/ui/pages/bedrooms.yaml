@@ -467,7 +467,10 @@ lvgl:
                               action: select.select_option
                               data:
                                 entity_id: select.podworko_oswietlenie_zewnetrzne_zakres_oswietlenia
-                                option: !lambda 'return x ? std::string("Wszystko") : std::string("Tył");'
+                              data_template:
+                                option: "{{ target_option }}"
+                              variables:
+                                target_option: !lambda 'return x ? std::string("Wszystko") : std::string("Tył");'
                           - script.execute: confirm_click
                         else:
                           - lvgl.widget.update:
