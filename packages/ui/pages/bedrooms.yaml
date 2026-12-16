@@ -246,7 +246,7 @@ lvgl:
             id: lbl_lampa_status
             text: "Lampa: niedostępna"
             align: TOP_MID
-            y: 104
+            y: 108
             text_font: font_ui_14
             text_color: 0xFF3333
         - button:
