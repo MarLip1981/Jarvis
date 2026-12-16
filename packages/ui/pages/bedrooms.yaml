@@ -207,6 +207,42 @@ lvgl:
             text_font: icon_font_lamp_state
             text_color: 0xFF3333
         - label:
+            id: lbl_lampa_icon_tyl
+            text: "\U000F0E4F"
+            align: TOP_MID
+            x: -42
+            y: 54
+            text_font: icon_font_lamp_state
+            text_color: 0xFF3333
+            hidden: true
+        - label:
+            id: lbl_lampa_icon_bok
+            text: "\U000F0E4F"
+            align: TOP_MID
+            x: 42
+            y: 54
+            text_font: icon_font_lamp_state
+            text_color: 0xFF3333
+            hidden: true
+        - label:
+            id: lbl_lampa_tyl_caption
+            text: "TYŁ"
+            align: TOP_MID
+            x: -42
+            y: 91
+            text_font: font_ui_12
+            text_color: 0xCCCCCC
+            hidden: true
+        - label:
+            id: lbl_lampa_bok_caption
+            text: "BOK"
+            align: TOP_MID
+            x: 42
+            y: 91
+            text_font: font_ui_12
+            text_color: 0xCCCCCC
+            hidden: true
+        - label:
             id: lbl_lampa_status
             text: "Lampa: niedostępna"
             align: TOP_MID
@@ -296,7 +332,7 @@ lvgl:
                           - homeassistant.action:
                               action: light.toggle
                               data:
-                                entity_id: light.podworko_oswietlenie_zewnetrzne_podworko
+                                entity_id: light.podworko_oswietlenie_zewnetrzne_oswietlenie
                     - script.execute: confirm_click
         - obj:
             id: obj_lampa_adjustments
@@ -394,7 +430,7 @@ lvgl:
             widgets:
               - label:
                   id: lbl_podworko_manual
-                  text: "Manualny"
+                  text: "Tył"
                   x: 0
                   y: 0
                   width: 110
@@ -404,7 +440,7 @@ lvgl:
                   text_color: 0xFFFFFF
               - label:
                   id: lbl_podworko_automatic
-                  text: "Automatyczny"
+                  text: "Wszystko"
                   x: 114
                   y: 0
                   width: 110
@@ -427,25 +463,17 @@ lvgl:
                         condition:
                           lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked);'
                         then:
-                          - if:
-                              condition:
-                                lambda: 'return x;'
-                              then:
-                                - homeassistant.action:
-                                    action: switch.turn_on
-                                    data:
-                                      entity_id: switch.podworko_oswietlenie_zewnetrzne_tryb_automatyczny
-                              else:
-                                - homeassistant.action:
-                                    action: switch.turn_off
-                                    data:
-                                      entity_id: switch.podworko_oswietlenie_zewnetrzne_tryb_automatyczny
+                          - homeassistant.action:
+                              action: select.select_option
+                              data:
+                                entity_id: select.podworko_oswietlenie_zewnetrzne_zakres_oswietlenia
+                                option: !lambda 'return x ? std::string("Wszystko") : std::string("Tył");'
                           - script.execute: confirm_click
                         else:
                           - lvgl.widget.update:
                               id: sw_podworko_auto_mode
                               state:
-                                checked: !lambda 'return id(podworko_auto_mode_raw).has_state() && id(podworko_auto_mode_raw).state == "on";'
+                                checked: !lambda 'return id(podworko_range_raw).has_state() && id(podworko_range_raw).state == "Wszystko";'
         - obj:
             id: obj_lampa_colors
             x: 2
