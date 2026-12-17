@@ -203,7 +203,7 @@ lvgl:
             id: lbl_lampa_icon
             text: "\U000F0E4F"
             align: TOP_MID
-            y: 54
+            y: 56
             text_font: icon_font_lamp_state
             text_color: 0xFF3333
         - label:
@@ -229,7 +229,7 @@ lvgl:
             text: "TYŁ"
             align: TOP_MID
             x: -42
-            y: 91
+            y: 94
             text_font: font_ui_12
             text_color: 0xCCCCCC
             hidden: true
@@ -246,12 +246,12 @@ lvgl:
             id: lbl_lampa_status
             text: "Lampa: niedostępna"
             align: TOP_MID
-            y: 108
+            y: 111
             text_font: font_ui_14
             text_color: 0xFF3333
         - button:
             x: 20
-            y: 128
+            y: 131
             width: 200
             height: 42
             pad_all: 0
@@ -337,9 +337,9 @@ lvgl:
         - obj:
             id: obj_lampa_adjustments
             x: 8
-            y: 184
+            y: 188
             width: 224
-            height: 52
+            height: 30
             bg_opa: TRANSP
             border_width: 0
             pad_all: 0
@@ -432,26 +432,26 @@ lvgl:
                   id: lbl_podworko_manual
                   text: "Tył"
                   x: 0
-                  y: 0
-                  width: 110
-                  height: 22
+                  y: 5
+                  width: 76
+                  height: 20
                   text_align: LEFT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - label:
                   id: lbl_podworko_automatic
                   text: "Wszystko"
-                  x: 114
-                  y: 0
-                  width: 110
-                  height: 22
+                  x: 136
+                  y: 5
+                  width: 88
+                  height: 20
                   text_align: RIGHT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - switch:
                   id: sw_podworko_auto_mode
-                  x: 88
-                  y: 26
+                  x: 82
+                  y: 2
                   width: 48
                   height: 26
                   bg_color: 0x30343B
