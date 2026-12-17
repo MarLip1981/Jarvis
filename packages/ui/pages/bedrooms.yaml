@@ -229,7 +229,7 @@ lvgl:
             text: "TYŁ"
             align: TOP_MID
             x: -42
-            y: 96
+            y: 98
             text_font: font_ui_12
             text_color: 0xCCCCCC
             hidden: true
@@ -238,7 +238,7 @@ lvgl:
             text: "BOK"
             align: TOP_MID
             x: 42
-            y: 96
+            y: 98
             text_font: font_ui_12
             text_color: 0xCCCCCC
             hidden: true
@@ -246,12 +246,12 @@ lvgl:
             id: lbl_lampa_status
             text: "Lampa: niedostępna"
             align: TOP_MID
-            y: 113
+            y: 115
             text_font: font_ui_14
             text_color: 0xFF3333
         - button:
             x: 20
-            y: 133
+            y: 135
             width: 200
             height: 42
             pad_all: 0
@@ -337,7 +337,7 @@ lvgl:
         - obj:
             id: obj_lampa_adjustments
             x: 8
-            y: 184
+            y: 186
             width: 224
             height: 52
             bg_opa: TRANSP
@@ -419,7 +419,7 @@ lvgl:
         - obj:
             id: obj_podworko_mode
             x: 8
-            y: 190
+            y: 192
             width: 224
             height: 30
             bg_opa: TRANSP
@@ -433,7 +433,7 @@ lvgl:
                   text: "Tył"
                   x: 24
                   y: 5
-                  width: 52
+                  width: 56
                   height: 20
                   text_align: RIGHT
                   text_font: font_ui_12
@@ -441,9 +441,9 @@ lvgl:
               - label:
                   id: lbl_podworko_automatic
                   text: "Wszystko"
-                  x: 136
+                  x: 132
                   y: 5
-                  width: 64
+                  width: 68
                   height: 20
                   text_align: LEFT
                   text_font: font_ui_12
@@ -480,7 +480,7 @@ lvgl:
         - obj:
             id: obj_lampa_colors
             x: 2
-            y: 242
+            y: 244
             width: 236
             height: 56
             bg_opa: TRANSP
@@ -574,7 +574,7 @@ lvgl:
         - obj:
             id: obj_lampa_scenes
             x: 2
-            y: 180
+            y: 182
             width: 236
             height: 124
             bg_opa: TRANSP
@@ -756,7 +756,7 @@ lvgl:
         - obj:
             id: obj_lampa_sos
             x: 2
-            y: 244
+            y: 246
             width: 236
             height: 44
             bg_opa: TRANSP
