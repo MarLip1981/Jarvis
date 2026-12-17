@@ -229,7 +229,7 @@ lvgl:
             text: "TYŁ"
             align: TOP_MID
             x: -42
-            y: 94
+            y: 96
             text_font: font_ui_12
             text_color: 0xCCCCCC
             hidden: true
@@ -238,7 +238,7 @@ lvgl:
             text: "BOK"
             align: TOP_MID
             x: 42
-            y: 94
+            y: 96
             text_font: font_ui_12
             text_color: 0xCCCCCC
             hidden: true
@@ -246,12 +246,12 @@ lvgl:
             id: lbl_lampa_status
             text: "Lampa: niedostępna"
             align: TOP_MID
-            y: 111
+            y: 113
             text_font: font_ui_14
             text_color: 0xFF3333
         - button:
             x: 20
-            y: 131
+            y: 133
             width: 200
             height: 42
             pad_all: 0
@@ -419,7 +419,7 @@ lvgl:
         - obj:
             id: obj_podworko_mode
             x: 8
-            y: 188
+            y: 190
             width: 224
             height: 30
             bg_opa: TRANSP
@@ -431,11 +431,11 @@ lvgl:
               - label:
                   id: lbl_podworko_manual
                   text: "Tył"
-                  x: 0
+                  x: 24
                   y: 5
-                  width: 76
+                  width: 52
                   height: 20
-                  text_align: LEFT
+                  text_align: RIGHT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - label:
@@ -443,9 +443,9 @@ lvgl:
                   text: "Wszystko"
                   x: 136
                   y: 5
-                  width: 88
+                  width: 64
                   height: 20
-                  text_align: RIGHT
+                  text_align: LEFT
                   text_font: font_ui_12
                   text_color: 0xFFFFFF
               - switch:
