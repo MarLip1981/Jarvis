@@ -203,7 +203,7 @@ lvgl:
             id: lbl_lampa_icon
             text: "\U000F0E4F"
             align: TOP_MID
-            y: 56
+            y: 54
             text_font: icon_font_lamp_state
             text_color: 0xFF3333
         - label:
@@ -211,7 +211,7 @@ lvgl:
             text: "\U000F0E4F"
             align: TOP_MID
             x: -42
-            y: 54
+            y: 56
             text_font: icon_font_lamp_state
             text_color: 0xFF3333
             hidden: true
@@ -220,7 +220,7 @@ lvgl:
             text: "\U000F0E4F"
             align: TOP_MID
             x: 42
-            y: 54
+            y: 56
             text_font: icon_font_lamp_state
             text_color: 0xFF3333
             hidden: true
@@ -238,7 +238,7 @@ lvgl:
             text: "BOK"
             align: TOP_MID
             x: 42
-            y: 91
+            y: 94
             text_font: font_ui_12
             text_color: 0xCCCCCC
             hidden: true
@@ -337,9 +337,9 @@ lvgl:
         - obj:
             id: obj_lampa_adjustments
             x: 8
-            y: 188
+            y: 184
             width: 224
-            height: 30
+            height: 52
             bg_opa: TRANSP
             border_width: 0
             pad_all: 0
@@ -419,9 +419,9 @@ lvgl:
         - obj:
             id: obj_podworko_mode
             x: 8
-            y: 184
+            y: 188
             width: 224
-            height: 52
+            height: 30
             bg_opa: TRANSP
             border_width: 0
             pad_all: 0
