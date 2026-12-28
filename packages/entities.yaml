@@ -684,6 +684,11 @@ text_sensor:
             text_color: !lambda |-
               if (x == "unavailable" || x == "unknown" || x.empty()) return lv_color_hex(0xFF3333);
               return x == "off" ? lv_color_hex(0x888888) : lv_color_hex(0x00FF00);
+        - lvgl.label.update:
+            id: lbl_tv_power_action
+            text: !lambda |-
+              if (x == "off") return std::string("WŁĄCZ");
+              return std::string("WYŁĄCZ");
 
   - platform: homeassistant
     id: piec_hvac_mode
