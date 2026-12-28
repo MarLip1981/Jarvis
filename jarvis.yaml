@@ -1,12 +1,12 @@
 # JARVIS 2.0 — lokalny plik główny ESPHome
 # Sekrety pozostają lokalnie w Home Assistant; nie trafiają do zdalnych packages.
-# Wersja firmware widoczna również w metadanych ESPHome.
-project:
-  name: MarLip1981.Jarvis
-  version: "2.0.1"
 esphome:
   name: room-switcher
   friendly_name: "Przelacznik pomieszczen"
+  # Wersja firmware publikowana w metadanych ESPHome.
+  project:
+    name: MarLip1981.Jarvis
+    version: "2.0.1"
   on_boot:
     priority: -100
     then:
