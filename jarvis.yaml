@@ -3,6 +3,10 @@
 esphome:
   name: room-switcher
   friendly_name: "Przelacznik pomieszczen"
+  # Wersja firmware publikowana w metadanych ESPHome.
+  project:
+    name: MarLip1981.Jarvis
+    version: "2.0.1"
   on_boot:
     priority: -100
     then:
@@ -47,6 +51,8 @@ packages:
       - packages/ui/pages/system.yaml
       - packages/ui/pages/dashboard.yaml
       - packages/ui/pages/living-room.yaml
+      # Osobna strona TV: sterowanie zasilaniem i głośnością.
+      - packages/ui/pages/tv.yaml
       - packages/ui/pages/bedrooms.yaml
       - packages/ui/pages/heating.yaml
       - packages/ui/pages/outdoor-lighting.yaml
