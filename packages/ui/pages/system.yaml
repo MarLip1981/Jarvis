@@ -29,7 +29,8 @@ lvgl:
             text_font: font_ui_24
             text_color: 0xFFFFFF
         - label:
-            text: "V2.0 T060 IDF"
+            # Wersja firmware (project.version) oraz numer kompilacji zmian T061.
+            text: "V2.0.1 T061 IDF"
             align: BOTTOM_MID
             y: -16
             text_font: font_ui_14
