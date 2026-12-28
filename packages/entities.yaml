@@ -705,6 +705,12 @@ text_sensor:
             text_color: !lambda |-
               if (x == "unavailable" || x == "unknown" || x.empty()) return lv_color_hex(0xFF3333);
               return x == "off" ? lv_color_hex(0x888888) : lv_color_hex(0x00FF00);
+        # Etykieta przycisku jest zawsze zgodna z aktualnym stanem TV.
+        # Dla OFF pokazujemy WŁĄCZ; dla aktywnego TV pokazujemy WYŁĄCZ.
+        - lvgl.label.update:
+            id: lbl_tv_power_action
+            text: !lambda |-
+              return x == "off" ? std::string("WŁĄCZ") : std::string("WYŁĄCZ");
 
   - platform: homeassistant
     id: piec_hvac_mode
