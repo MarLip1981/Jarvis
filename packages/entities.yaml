@@ -850,8 +850,11 @@ text_sensor:
                 const bool teraz_zamknieta =
                   x.rfind("Zamknięta", 0) == 0 ||
                   x.rfind("Zamknieta", 0) == 0;
+                const bool wiarygodny_stan =
+                  x != "Uruchamianie" && x != "unknown" &&
+                  x != "unavailable" && !x.empty();
                 const bool start_zamknietej =
-                  poprzednio_zamknieta && !teraz_zamknieta;
+                  poprzednio_zamknieta && !teraz_zamknieta && wiarygodny_stan;
                 const bool zamykanie =
                   x.find("Zamykanie") != std::string::npos;
                 poprzedni_stan = x;
