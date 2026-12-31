@@ -542,7 +542,7 @@ lvgl:
             widgets:
               - label:
                   id: lbl_brama_aux_button
-                  text: "OTWÓRZ CZĘŚCIOWO"
+                  text: "FURTKA"
                   align: CENTER
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
