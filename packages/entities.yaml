@@ -963,7 +963,11 @@ text_sensor:
             shadow_opa: !lambda |-
               const bool moving = x.find("Otwieranie") != std::string::npos ||
                                   x.find("Zamykanie") != std::string::npos ||
-                                  x == "Otwarta furtka";
+                                  x == "Otwarta furtka" ||
+                                  (x == "Zatrzymana" && id(brama_ha_position).has_state() &&
+                                   std::isfinite(id(brama_ha_position).state) &&
+                                   id(brama_ha_position).state > 5.0f &&
+                                   id(brama_ha_position).state < 95.0f);
               return moving ? LV_OPA_COVER : LV_OPA_TRANSP;
         - lvgl.label.update:
             id: lbl_brama_main_button
@@ -1042,8 +1046,8 @@ text_sensor:
               return closed ? std::string("\U000F0299") : std::string("\U000F116A");
             text_color: !lambda |-
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x888888);
-              if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
-              if (x == "Otwarta furtka") return lv_color_hex(0xFF3333);
+              if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!" ||
+                  x == "Otwarta furtka" || x == "Zatrzymana") return lv_color_hex(0xFF3333);
               if (x.find("Otwieranie") != std::string::npos ||
                   x.find("Zamykanie") != std::string::npos) return lv_color_hex(0xFFAA00);
               return lv_color_hex(0x888888);
