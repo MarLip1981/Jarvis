@@ -304,8 +304,7 @@ sensor:
                     lambda: |-
                       return id(brama_ha_status).has_state() &&
                         (id(brama_ha_status).state.find("Otwieranie") != std::string::npos ||
-                         id(brama_ha_status).state.find("Zamykanie") != std::string::npos ||
-                         id(brama_ha_status).state.find("Furtka") != std::string::npos);
+                         id(brama_ha_status).state.find("Zamykanie") != std::string::npos);
                   then:
                     - lvgl.label.update:
                         id: lbl_pulpit_brama_status
@@ -354,13 +353,13 @@ binary_sensor:
             id: btn_brama_karta_pedestrian
             hidden: !lambda |-
               const bool opened = id(brama_ha_status).has_state() &&
-                                  id(brama_ha_status).state.find("Otwarta") != std::string::npos;
+                                  id(brama_ha_status).state == "Otwarta";
               return !x || opened;
         - lvgl.obj.update:
             id: btn_brama_karta_main
             width: !lambda |-
               const bool opened = id(brama_ha_status).has_state() &&
-                                  id(brama_ha_status).state.find("Otwarta") != std::string::npos;
+                                  id(brama_ha_status).state == "Otwarta";
               return !x || opened ? 216 : 104;
   - platform: homeassistant
     id: brama_photocell
@@ -822,7 +821,7 @@ text_sensor:
         # Sygnaly dzwiekowe (sound.yaml w hardware.yaml): ruch / zamkniecie / awaria.
         - if:
             condition:
-              lambda: 'return x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos || x.find("Furtka") != std::string::npos;'
+              lambda: 'return x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos;'
             then:
               - script.execute: beep_gate_move
         - if:
@@ -875,7 +874,7 @@ text_sensor:
               lambda: |-
                 return x.find("Otwieranie") != std::string::npos ||
                        x.find("Zamykanie") != std::string::npos ||
-                       x.find("Furtka") != std::string::npos;
+                       x == "Otwarta furtka";
             then:
               - if:
                   condition:
@@ -898,10 +897,10 @@ text_sensor:
             id: lbl_brama_status_value
             text: !lambda 'return x;'
             text_color: !lambda |-
-              if (x.find("Otwarta") != std::string::npos || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x == "Otwarta furtka") return lv_color_hex(0x39B982);
               if (x.find("Otwieranie") != std::string::npos ||
-                  x.find("Zamykanie") != std::string::npos ||
-                  x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
+                  x.find("Zamykanie") != std::string::npos) return lv_color_hex(0xFFAA00);
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x00FF00);
               return lv_color_hex(0x888888);
         # Sygnalizator i jego poswiata dzialaja tylko podczas ruchu bramy.
@@ -909,32 +908,30 @@ text_sensor:
             id: gate_beacon
             bg_opa: !lambda |-
               const bool moving = x.find("Otwieranie") != std::string::npos ||
-                                  x.find("Zamykanie") != std::string::npos ||
-                                  x.find("Furtka") != std::string::npos;
+                                  x.find("Zamykanie") != std::string::npos;
               return moving ? LV_OPA_COVER : LV_OPA_TRANSP;
             shadow_opa: !lambda |-
               const bool moving = x.find("Otwieranie") != std::string::npos ||
-                                  x.find("Zamykanie") != std::string::npos ||
-                                  x.find("Furtka") != std::string::npos;
+                                  x.find("Zamykanie") != std::string::npos;
               return moving ? LV_OPA_COVER : LV_OPA_TRANSP;
         - lvgl.label.update:
             id: lbl_brama_main_button
             text: !lambda |-
               if (x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos)
                 return std::string("STOP");
-              if (x.find("Otwarta") != std::string::npos) return std::string("ZAMKNIJ");
+              if (x == "Otwarta") return std::string("ZAMKNIJ");
               return std::string("BRAMA");
         - lvgl.obj.update:
             id: btn_brama_karta_main
             width: !lambda |-
-              const bool opened = x.find("Otwarta") != std::string::npos;
+              const bool opened = x == "Otwarta";
               const bool pedestrian = id(brama_pedestrian_enabled).has_state() &&
                                       id(brama_pedestrian_enabled).state;
               return opened || !pedestrian ? 216 : 104;
         - lvgl.obj.update:
             id: btn_brama_karta_pedestrian
             hidden: !lambda |-
-              const bool opened = x.find("Otwarta") != std::string::npos;
+              const bool opened = x == "Otwarta";
               const bool pedestrian = id(brama_pedestrian_enabled).has_state() &&
                                        id(brama_pedestrian_enabled).state;
               return opened || !pedestrian;
@@ -942,10 +939,10 @@ text_sensor:
             id: lbl_pulpit_brama_status
             text: !lambda |-
               if (x == "Otwarta") return std::string("otwarta");
+              if (x == "Otwarta furtka") return std::string("furtka otwarta");
               if (x == "Zatrzymanie Awaryjne!") return std::string("awaria");
               if (x.find("Otwieranie") != std::string::npos ||
-                  x.find("Zamykanie") != std::string::npos ||
-                  x.find("Furtka") != std::string::npos) {
+                  x.find("Zamykanie") != std::string::npos) {
                 if (id(brama_ha_position).has_state() && std::isfinite(id(brama_ha_position).state)) {
                   char buf[32];
                   snprintf(buf, sizeof(buf), "%s %.0f%%",
@@ -959,9 +956,9 @@ text_sensor:
               return std::string("--");
             text_color: !lambda |-
               if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x == "Otwarta furtka") return lv_color_hex(0x39B982);
               if (x.find("Otwieranie") != std::string::npos ||
-                  x.find("Zamykanie") != std::string::npos ||
-                  x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
+                  x.find("Zamykanie") != std::string::npos) return lv_color_hex(0xFFAA00);
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x00FF00);
               return lv_color_hex(0x888888);
         - lvgl.label.update:
@@ -972,9 +969,9 @@ text_sensor:
             text_color: !lambda |-
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0) return lv_color_hex(0x888888);
               if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
+              if (x == "Otwarta furtka") return lv_color_hex(0x39B982);
               if (x.find("Otwieranie") != std::string::npos ||
-                  x.find("Zamykanie") != std::string::npos ||
-                  x.find("Furtka") != std::string::npos) return lv_color_hex(0xFFAA00);
+                  x.find("Zamykanie") != std::string::npos) return lv_color_hex(0xFFAA00);
               return lv_color_hex(0x888888);
         - globals.set:
             id: brama_closed_since_ms
