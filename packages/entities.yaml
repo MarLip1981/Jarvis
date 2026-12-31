@@ -312,11 +312,16 @@ sensor:
                         text: !lambda |-
                           char buf[32];
                           const std::string status = id(brama_ha_status).state;
+                          const bool partial = status == "Otwarta furtka";
                           snprintf(buf, sizeof(buf), "%s %.0f%%",
+                            partial ? "częściowo otwarta" :
                             status.find("Zamykanie") != std::string::npos ? "zamykanie" : "otwieranie",
                             x);
                           return std::string(buf);
-                        text_color: !lambda 'return lv_color_hex(0xFFAA00);'
+                        text_color: !lambda |-
+                          return id(brama_ha_status).has_state() &&
+                                 id(brama_ha_status).state == "Otwarta furtka"
+                            ? lv_color_hex(0xFF3333) : lv_color_hex(0xFFAA00);
 
   - platform: wifi_signal
     id: wifi_db
@@ -819,10 +824,25 @@ text_sensor:
     on_value:
       then:
         - script.execute: ha_rx_flash
-        # Sygnaly dzwiekowe (sound.yaml w hardware.yaml): ruch / zamkniecie / awaria.
+        # Jeden sygnał przy każdym przejściu ze stanu zamkniętego do dowolnego
+        # stanu otwartego/ruchu; bez drugiego sygnału po dojściu do "Otwarta furtka".
+        # Zamykanie nadal ma własny sygnał.
         - if:
             condition:
-              lambda: 'return x == "Otwarta furtka" || x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos;'
+              lambda: |-
+                static std::string poprzedni_stan;
+                const bool poprzednio_zamknieta =
+                  poprzedni_stan.rfind("Zamknięta", 0) == 0 ||
+                  poprzedni_stan.rfind("Zamknieta", 0) == 0;
+                const bool teraz_zamknieta =
+                  x.rfind("Zamknięta", 0) == 0 ||
+                  x.rfind("Zamknieta", 0) == 0;
+                const bool start_zamknietej =
+                  poprzednio_zamknieta && !teraz_zamknieta;
+                const bool zamykanie =
+                  x.find("Zamykanie") != std::string::npos;
+                poprzedni_stan = x;
+                return start_zamknietej || zamykanie;
             then:
               - script.execute: beep_gate_move
         - if:
@@ -896,7 +916,8 @@ text_sensor:
                         time: 300ms
         - lvgl.label.update:
             id: lbl_brama_status_value
-            text: !lambda 'return x;'
+            text: !lambda |-
+              return x == "Otwarta furtka" ? std::string("Częściowo otwarta") : x;
             text_color: !lambda |-
               if (x == "Otwarta" || x == "Zatrzymanie Awaryjne!") return lv_color_hex(0xFF3333);
               if (x == "Otwarta furtka") return lv_color_hex(0xFF3333);
@@ -922,8 +943,23 @@ text_sensor:
             text: !lambda |-
               if (x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos)
                 return std::string("STOP");
-              if (x == "Otwarta") return std::string("ZAMKNIJ");
+              if (x == "Otwarta" || x == "Otwarta furtka")
+                return std::string("ZAMKNIJ");
+              if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0)
+                return std::string("OTWÓRZ");
+              if (x == "Zatrzymana") return std::string("STERUJ");
               return std::string("BRAMA");
+        - lvgl.label.update:
+            id: lbl_brama_aux_button
+            text: !lambda |-
+              if (x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos)
+                return std::string("STOP");
+              if (x == "Otwarta" || x == "Otwarta furtka")
+                return std::string("ZAMKNIJ");
+              if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0)
+                return std::string("OTWÓRZ CZĘŚCIOWO");
+              if (x == "Zatrzymana") return std::string("STERUJ");
+              return std::string("TRYB CZĘŚCIOWY");
         - lvgl.obj.update:
             id: btn_brama_karta_main
             width: !lambda |-
