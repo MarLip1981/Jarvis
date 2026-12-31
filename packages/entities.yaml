@@ -284,7 +284,7 @@ sensor:
       then:
         - if:
             condition:
-              lambda: 'return std::isfinite(x);'
+              lambda: 'return std::isfinite(x) && (!id(brama_ha_status).has_state() || id(brama_ha_status).state != "Otwarta furtka");'
             then:
               - globals.set:
                   id: brama_position_start
@@ -818,6 +818,20 @@ text_sensor:
     on_value:
       then:
         - script.execute: ha_rx_flash
+        # Czesciowe otwarcie furtki nie przesuwa skrzydla bramy na ekranie Jarvisa.
+        - if:
+            condition:
+              lambda: 'return x == "Otwarta furtka";'
+            then:
+              - globals.set:
+                  id: brama_position_start
+                  value: "0"
+              - globals.set:
+                  id: brama_position_target
+                  value: "0"
+              - globals.set:
+                  id: brama_position_started_ms
+                  value: !lambda 'return (esphome::millis)();'
         # Sygnaly dzwiekowe (sound.yaml w hardware.yaml): ruch / zamkniecie / awaria.
         - if:
             condition:
