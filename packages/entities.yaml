@@ -835,7 +835,7 @@ text_sensor:
         # Sygnaly dzwiekowe (sound.yaml w hardware.yaml): ruch / zamkniecie / awaria.
         - if:
             condition:
-              lambda: 'return x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos;'
+              lambda: 'return x == "Otwarta furtka" || x.find("Otwieranie") != std::string::npos || x.find("Zamykanie") != std::string::npos;'
             then:
               - script.execute: beep_gate_move
         - if:
