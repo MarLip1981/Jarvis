@@ -981,7 +981,7 @@ text_sensor:
               if (x == "Otwarta" || x == "Otwarta furtka")
                 return std::string("ZAMKNIJ");
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0)
-                return std::string("OTWÓRZ");
+                return std::string("BRAMA");
               if (x == "Zatrzymana") return std::string("STERUJ");
               return std::string("BRAMA");
         - lvgl.label.update:
