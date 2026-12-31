@@ -50,7 +50,7 @@ interval:
       # potwierdzenia klikniecia (confirm_click), "Znajdz JARVIS" ani easter egga.
       - if:
           condition:
-            lambda: 'return id(brama_ha_status).has_state() && (id(brama_ha_status).state.find("Otwieranie") != std::string::npos || id(brama_ha_status).state.find("Furtka") != std::string::npos);'
+            lambda: 'return id(brama_ha_status).has_state() && id(brama_ha_status).state.find("Otwieranie") != std::string::npos;'
           then:
             # Otwieranie / furtka: pomaranczowy staly.
             - globals.set:
