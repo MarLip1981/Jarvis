@@ -908,7 +908,8 @@ text_sensor:
               lambda: |-
                 return x.find("Otwieranie") != std::string::npos ||
                        x.find("Zamykanie") != std::string::npos ||
-                       x == "Otwarta furtka";
+                       x == "Otwarta" || x == "Otwarta furtka" ||
+                       x == "Zatrzymana";
             then:
               - if:
                   condition:
