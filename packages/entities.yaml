@@ -992,7 +992,7 @@ text_sensor:
               if (x == "Otwarta" || x == "Otwarta furtka")
                 return std::string("ZAMKNIJ");
               if (x.rfind("Zamknięta", 0) == 0 || x.rfind("Zamknieta", 0) == 0)
-                return std::string("OTWÓRZ CZĘŚCIOWO");
+                return std::string("FURTKA");
               if (x == "Zatrzymana") return std::string("STERUJ");
               return std::string("TRYB CZĘŚCIOWY");
         - lvgl.obj.update:
