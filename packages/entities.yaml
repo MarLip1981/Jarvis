@@ -326,15 +326,15 @@ sensor:
                                  (id(brama_ha_status).state == "Otwarta furtka" ||
                                   id(brama_ha_status).state == "Zatrzymana")
                             ? lv_color_hex(0xFF3333) : lv_color_hex(0xFFAA00);
-                        - lvgl.label.update:
-                            id: lbl_brama_status_value
-                            text: !lambda |-
-                              if (id(brama_ha_status).has_state() &&
-                                  id(brama_ha_status).state == "Zatrzymana")
-                                return std::string("Zatrzymana — częściowo otwarta");
-                              return id(brama_ha_status).has_state() &&
-                                     id(brama_ha_status).state == "Otwarta furtka"
-                                ? std::string("Częściowo otwarta") : id(brama_ha_status).state;
+                    - lvgl.label.update:
+                        id: lbl_brama_status_value
+                        text: !lambda |-
+                          if (id(brama_ha_status).has_state() &&
+                              id(brama_ha_status).state == "Zatrzymana")
+                            return std::string("Zatrzymana — częściowo otwarta");
+                          return id(brama_ha_status).has_state() &&
+                                 id(brama_ha_status).state == "Otwarta furtka"
+                            ? std::string("Częściowo otwarta") : id(brama_ha_status).state;
 
   - platform: wifi_signal
     id: wifi_db
