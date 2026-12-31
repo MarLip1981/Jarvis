@@ -542,7 +542,7 @@ lvgl:
             widgets:
               - label:
                   id: lbl_brama_aux_button
-                  text: "FURTKA"
+                  text: "OTWÓRZ CZĘŚCIOWO"
                   align: CENTER
                   text_font: font_ui_14
                   text_color: 0xFFFFFF
@@ -552,8 +552,8 @@ lvgl:
                   id: btn_press_ms
                   value: !lambda 'return (esphome::millis)();'
             on_click:
-              # FURTKA: dlugie przytrzymanie przelacza programowa blokade slupka.
-              # Krotkie przytrzymanie nadal uruchamia furtke.
+              # Tryb częściowego otwarcia: długie przytrzymanie przełącza
+              # programową blokadę przycisku na słupku; krótkie wysyła P2.
               - if:
                   condition:
                     lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 1500 && id(brama_pedestrian_enabled).state && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
