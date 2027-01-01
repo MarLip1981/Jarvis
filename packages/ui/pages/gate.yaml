@@ -499,14 +499,14 @@ lvgl:
                   text_align: CENTER
             on_press:
               - globals.set:
-                  id: btn_press_ms
+                  id: brama_btn_press_ms
                   value: !lambda 'return (esphome::millis)();'
             on_click:
-              # Jarvis: 0.6-1.49 s = zwykly klik HA; >=1.5 s = P3.
-              # Krotkie muśnięcie, wybudzenie i przeciaganie nie steruja brama.
+              # Tak jak w firmware: klik <2 s; przytrzymanie od 2 s = P3.
+              # Przeciaganie i gest wybudzania nadal blokuje touch_gesture_blocked.
               - if:
                   condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 1500 && id(brama_manual_lock_entity).has_state() && !id(brama_manual_lock_entity).state.empty();'
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_btn_press_ms) != 0 && ((esphome::millis)() - id(brama_btn_press_ms)) >= 2000 && id(brama_manual_lock_entity).has_state() && !id(brama_manual_lock_entity).state.empty();'
                   then:
                     - homeassistant.action:
                         action: switch.toggle
@@ -515,17 +515,21 @@ lvgl:
                         variables:
                           target_switch: !lambda 'return id(brama_manual_lock_entity).state;'
                     - script.execute: confirm_click
-              - if:
-                  condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 600 && ((esphome::millis)() - id(btn_press_ms)) < 1500 && id(brama_main_button_entity).has_state() && !id(brama_main_button_entity).state.empty();'
-                  then:
-                    - homeassistant.action:
-                        action: button.press
-                        data_template:
-                          entity_id: "{{ target_button }}"
-                        variables:
-                          target_button: !lambda 'return id(brama_main_button_entity).state;'
-                    - script.execute: confirm_click
+                  else:
+                    - if:
+                        condition:
+                          lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_btn_press_ms) != 0 && ((esphome::millis)() - id(brama_btn_press_ms)) < 2000 && id(brama_main_button_entity).has_state() && !id(brama_main_button_entity).state.empty();'
+                        then:
+                          - homeassistant.action:
+                              action: button.press
+                              data_template:
+                                entity_id: "{{ target_button }}"
+                              variables:
+                                target_button: !lambda 'return id(brama_main_button_entity).state;'
+                          - script.execute: confirm_click
+              - globals.set:
+                  id: brama_btn_press_ms
+                  value: "0"
         - button:
             id: btn_brama_karta_pedestrian
             hidden: true
@@ -549,14 +553,14 @@ lvgl:
                   text_align: CENTER
             on_press:
               - globals.set:
-                  id: btn_press_ms
+                  id: furtka_btn_press_ms
                   value: !lambda 'return (esphome::millis)();'
             on_click:
-              # Tryb częściowego otwarcia: długie przytrzymanie przełącza
-              # programową blokadę przycisku na słupku; krótkie wysyła P2.
+              # Tak jak w firmware: klik <2 s; przytrzymanie od 2 s
+              # przelacza programowa blokade przycisku na slupku.
               - if:
                   condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 1500 && id(brama_pedestrian_enabled).state && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(furtka_btn_press_ms) != 0 && ((esphome::millis)() - id(furtka_btn_press_ms)) >= 2000 && id(brama_pedestrian_enabled).state && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
                   then:
                     - homeassistant.action:
                         action: switch.toggle
@@ -565,19 +569,23 @@ lvgl:
                         variables:
                           target_switch: !lambda 'return id(brama_pillar_lock_entity).state;'
                     - script.execute: confirm_click
-              - if:
-                  condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && ((esphome::millis)() - id(btn_press_ms)) >= 600 && ((esphome::millis)() - id(btn_press_ms)) < 1500 && id(brama_pedestrian_enabled).state && id(brama_pedestrian_button_entity).has_state() && !id(brama_pedestrian_button_entity).state.empty();'
-                  then:
-                    - homeassistant.action:
-                        action: button.press
-                        data_template:
-                          entity_id: "{{ target_button }}"
-                        variables:
-                          target_button: !lambda |-
-                            if (id(brama_ha_status).has_state() && id(brama_ha_status).state == "Otwarta")
-                              return id(brama_main_button_entity).state;
-                            return id(brama_pedestrian_button_entity).state;
-                    - script.execute: confirm_click
+                  else:
+                    - if:
+                        condition:
+                          lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(furtka_btn_press_ms) != 0 && ((esphome::millis)() - id(furtka_btn_press_ms)) < 2000 && id(brama_pedestrian_enabled).state && id(brama_pedestrian_button_entity).has_state() && !id(brama_pedestrian_button_entity).state.empty();'
+                        then:
+                          - homeassistant.action:
+                              action: button.press
+                              data_template:
+                                entity_id: "{{ target_button }}"
+                              variables:
+                                target_button: !lambda |-
+                                  if (id(brama_ha_status).has_state() && id(brama_ha_status).state == "Otwarta")
+                                    return id(brama_main_button_entity).state;
+                                  return id(brama_pedestrian_button_entity).state;
+                          - script.execute: confirm_click
+              - globals.set:
+                  id: furtka_btn_press_ms
+                  value: "0"
 
 
