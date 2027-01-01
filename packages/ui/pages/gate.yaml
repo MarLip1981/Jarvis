@@ -502,11 +502,11 @@ lvgl:
                   id: brama_btn_press_ms
                   value: !lambda 'return (esphome::millis)();'
             on_click:
-              # Tak jak w firmware: klik <1,5 s; przytrzymanie od 1,5 s = P3.
+              # Tak jak w firmware: klik <2 s; przytrzymanie od 2 s = P3.
               # Przeciaganie i gest wybudzania nadal blokuje touch_gesture_blocked.
               - if:
                   condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_btn_press_ms) != 0 && ((esphome::millis)() - id(brama_btn_press_ms)) >= 1500 && id(brama_manual_lock_entity).has_state() && !id(brama_manual_lock_entity).state.empty();'
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_btn_press_ms) != 0 && ((esphome::millis)() - id(brama_btn_press_ms)) >= 2000 && id(brama_manual_lock_entity).has_state() && !id(brama_manual_lock_entity).state.empty();'
                   then:
                     - homeassistant.action:
                         action: switch.toggle
@@ -518,7 +518,7 @@ lvgl:
                   else:
                     - if:
                         condition:
-                          lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_btn_press_ms) != 0 && ((esphome::millis)() - id(brama_btn_press_ms)) < 1500 && id(brama_main_button_entity).has_state() && !id(brama_main_button_entity).state.empty();'
+                          lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(brama_btn_press_ms) != 0 && ((esphome::millis)() - id(brama_btn_press_ms)) < 2000 && id(brama_main_button_entity).has_state() && !id(brama_main_button_entity).state.empty();'
                         then:
                           - homeassistant.action:
                               action: button.press
@@ -556,11 +556,11 @@ lvgl:
                   id: furtka_btn_press_ms
                   value: !lambda 'return (esphome::millis)();'
             on_click:
-              # Tak jak w firmware: klik <1,5 s; przytrzymanie od 1,5 s
+              # Tak jak w firmware: klik <2 s; przytrzymanie od 2 s
               # przelacza programowa blokade przycisku na slupku.
               - if:
                   condition:
-                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(furtka_btn_press_ms) != 0 && ((esphome::millis)() - id(furtka_btn_press_ms)) >= 1500 && id(brama_pedestrian_enabled).state && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
+                    lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(furtka_btn_press_ms) != 0 && ((esphome::millis)() - id(furtka_btn_press_ms)) >= 2000 && id(brama_pedestrian_enabled).state && id(brama_pillar_lock_entity).has_state() && !id(brama_pillar_lock_entity).state.empty();'
                   then:
                     - homeassistant.action:
                         action: switch.toggle
@@ -572,7 +572,7 @@ lvgl:
                   else:
                     - if:
                         condition:
-                          lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(furtka_btn_press_ms) != 0 && ((esphome::millis)() - id(furtka_btn_press_ms)) < 1500 && id(brama_pedestrian_enabled).state && id(brama_pedestrian_button_entity).has_state() && !id(brama_pedestrian_button_entity).state.empty();'
+                          lambda: 'return !id(screen_was_asleep) && !id(touch_gesture_blocked) && id(furtka_btn_press_ms) != 0 && ((esphome::millis)() - id(furtka_btn_press_ms)) < 2000 && id(brama_pedestrian_enabled).state && id(brama_pedestrian_button_entity).has_state() && !id(brama_pedestrian_button_entity).state.empty();'
                         then:
                           - homeassistant.action:
                               action: button.press
