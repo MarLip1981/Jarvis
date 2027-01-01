@@ -97,7 +97,14 @@ globals:
     type: float
     restore_value: false
     initial_value: "NAN"
-  - id: btn_press_ms
+  # Osobne znaczniki czasu dla przyciskow bramy i furtki.
+  # Krotkie klikniecie: dowolny czas ponizej progu 1,5 s.
+  # Dlugie przytrzymanie: od 1,5 s — zgodnie z firmware sterownika BFT.
+  - id: brama_btn_press_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  - id: furtka_btn_press_ms
     type: uint32_t
     restore_value: false
     initial_value: "0"
