@@ -100,6 +100,12 @@ globals:
   # Osobne znaczniki czasu dla przyciskow bramy i furtki.
   # Krotkie klikniecie: dowolny czas ponizej progu 1,5 s.
   # Dlugie przytrzymanie: od 1,5 s — zgodnie z firmware sterownika BFT.
+  # Wspolny znacznik czasu dla pozostalych ekranow (dashboard, oswietlenie, pokoje).
+  # Brama ma osobne liczniki, aby dotyk na jednym przycisku nie kolidowal z drugim.
+  - id: btn_press_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
   - id: brama_btn_press_ms
     type: uint32_t
     restore_value: false
